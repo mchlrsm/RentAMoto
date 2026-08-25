@@ -319,5 +319,5 @@ $out('  jenny@rentamoto.com / Password123!  (RENTER, verified)');
 $out('  rina@rentamoto.com  / Password123!  (RENTER, not yet verified)');
 
 if (!$isCli) {
-    echo '<p class="helper-text"><a href="index.php">Go to login</a></p></section></main>';
+    echo '<p class="helper-text"><a href="login.php">Go to login</a></p></section></main>';
 }

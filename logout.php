@@ -11,4 +11,4 @@ if (is_logged_in()) {
 }
 
 logout_user();
-redirect('index.php');
+redirect('login.php');

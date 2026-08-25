@@ -64,14 +64,14 @@ function require_login(): array
 
     if ($user === null) {
         flash('error', 'Please log in to continue.');
-        redirect('index.php');
+        redirect('login.php');
     }
 
     if (in_array($user['status'], ['BANNED', 'SUSPENDED', 'DEACTIVATED'], true)) {
         logout_user();
         session_start();
         flash('error', 'Your account is ' . strtolower($user['status']) . '. Contact the administrator.');
-        redirect('index.php');
+        redirect('login.php');
     }
 
     return $user;

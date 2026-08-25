@@ -34,8 +34,10 @@ in `includes/events.php`. See [D-006](DECISIONS.md) before writing any interacti
 
 ## Current state (2026-08-25) — M1 complete
 
-Working: registration (renter/owner), login, logout, CSRF on every POST, PDO throughout,
-`dashboard.php` routing by role to three real dashboards with live aggregate queries.
+Working: a **public marketplace home** at `index.php` (browse by area with no account —
+D-007), registration (renter/owner), login at `login.php`, logout, CSRF on every POST, PDO
+throughout, and `dashboard.php` routing by role to three real dashboards with live
+aggregate queries.
 
 Database: the full schema — 23 tables from Blueprint §7 with every D-003 decision applied.
 `schema.sql` rebuilds it from scratch; `seed.php` loads demo data and is idempotent.

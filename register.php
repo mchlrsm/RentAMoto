@@ -82,6 +82,9 @@ $selectedRole = $_POST['role'] ?? 'RENTER';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register | RentAMoto</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?php echo e(asset('assets/style.css')); ?>">
     <script src="<?php echo e(asset('assets/app.js')); ?>" defer></script>
     <script src="<?php echo e(asset('assets/register.js')); ?>" defer></script>
@@ -89,9 +92,11 @@ $selectedRole = $_POST['role'] ?? 'RENTER';
 <body>
     <main class="login-page">
         <section class="login-card">
+            <a class="card-brand" href="index.php">RentAMoto</a>
+
             <div class="brand">
-                <h1>RentAMoto</h1>
-                <p>Create your account</p>
+                <h1>Create account</h1>
+                <p>Two minutes, then verify your documents</p>
             </div>
 
             <?php if ($message !== ''): ?>
@@ -148,7 +153,7 @@ $selectedRole = $_POST['role'] ?? 'RENTER';
             </form>
 
             <p class="helper-text">
-                Already have an account? <a href="index.php">Log in</a>
+                Already have an account? <a href="login.php">Log in</a>
             </p>
         </section>
     </main>

@@ -49,21 +49,21 @@ require __DIR__ . '/../includes/layout_top.php';
 <?php endif; ?>
 
 <div class="stats-grid">
-    <div class="stat-card blue">
+    <div class="stat-card primary">
         <span class="stat-label">Total Bookings</span>
         <strong><?php echo e((int) $stats['total_bookings']); ?></strong>
     </div>
-    <div class="stat-card green">
+    <div class="stat-card ok">
         <span class="stat-label">Active Rentals</span>
         <strong><?php echo e((int) $stats['active_bookings']); ?></strong>
     </div>
-    <div class="stat-card yellow">
+    <div class="stat-card warn">
         <span class="stat-label">Awaiting Action</span>
         <strong><?php echo e((int) $stats['pending_bookings']); ?></strong>
     </div>
-    <div class="stat-card red">
+    <div class="stat-card value">
         <span class="stat-label">Lifetime Spend</span>
-        <strong><?php echo e(money_format_display($stats['lifetime_spend'])); ?></strong>
+        <strong><?php echo e(money_short($stats['lifetime_spend'])); ?></strong>
     </div>
 </div>
 
@@ -78,7 +78,7 @@ require __DIR__ . '/../includes/layout_top.php';
                     <li>
                         <span><?php echo e($booking['brand'] . ' ' . $booking['model']); ?>
                               <small><?php echo e(format_datetime($booking['start_datetime'])); ?></small></span>
-                        <strong><span class="status-chip"><?php echo e($booking['status']); ?></span></strong>
+                        <strong><span class="status-chip status-<?php echo e(strtolower($booking['status'])); ?>"><?php echo e(ucfirst(strtolower(str_replace('_', ' ', $booking['status'])))); ?></span></strong>
                     </li>
                 <?php endforeach; ?>
             </ul>

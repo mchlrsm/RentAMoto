@@ -58,21 +58,21 @@ require __DIR__ . '/../includes/layout_top.php';
 <?php endif; ?>
 
 <div class="stats-grid">
-    <div class="stat-card blue">
+    <div class="stat-card primary">
         <span class="stat-label">Motorcycles</span>
         <strong><?php echo e((int) $fleet['total']); ?></strong>
     </div>
-    <div class="stat-card green">
+    <div class="stat-card ok">
         <span class="stat-label">Live Listings</span>
         <strong><?php echo e((int) $fleet['live']); ?></strong>
     </div>
-    <div class="stat-card yellow">
+    <div class="stat-card warn">
         <span class="stat-label">Booking Requests</span>
         <strong><?php echo e((int) $bookings['requests']); ?></strong>
     </div>
-    <div class="stat-card red">
+    <div class="stat-card value">
         <span class="stat-label">Completed Earnings</span>
-        <strong><?php echo e(money_format_display($bookings['earnings'])); ?></strong>
+        <strong><?php echo e(money_short($bookings['earnings'])); ?></strong>
     </div>
 </div>
 
@@ -88,7 +88,7 @@ require __DIR__ . '/../includes/layout_top.php';
                         <span><?php echo e($request['brand'] . ' ' . $request['model']); ?>
                               <small><?php echo e($request['renter_name']); ?> ·
                                      <?php echo e(format_datetime($request['start_datetime'], 'M j')); ?>–<?php echo e(format_datetime($request['end_datetime'], 'M j')); ?></small></span>
-                        <strong><?php echo e(money_format_display($request['total_amount'])); ?></strong>
+                        <strong><?php echo e(money_short($request['total_amount'])); ?></strong>
                     </li>
                 <?php endforeach; ?>
             </ul>

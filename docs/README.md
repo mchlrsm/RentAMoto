@@ -30,18 +30,27 @@ see [DECISIONS.md](DECISIONS.md) D-004.
 
 ## Layout
 
-- `index.php` · `register.php` · `logout.php` — auth
+- `index.php` — public marketplace home (no account needed) · D-007
+- `login.php` · `register.php` · `logout.php` — auth
 - `dashboard.php` — router; redirects to the dashboard for the user's role
 - `renter/` · `owner/` · `admin/` — role areas
 - `includes/` — `init.php` (entry point), `config.php`, `db.php` (PDO), `auth.php`,
   `csrf.php`, `validate.php`, `money.php`, `events.php` (publish/subscribe), `notify.php`,
   `audit.php`, `layout_top.php`, `layout_bottom.php`
 - `api/` — JSON endpoints for the asynchronous parts of the UI
+- `includes/layout_public_top.php` / `_bottom.php` — the public (signed-out) shell
 - `schema.sql` — the whole schema, re-runnable
 - `seed.php` — demo data
 - `uploads/` — user files; `.htaccess` denies execution
 - `assets/` — `style.css`, `app.js` (browser event core), `login.js`, `register.js`,
-  `notifications.js`
+  `notifications.js`, `browse.js`
+
+## Design
+
+Marketplace calm: white surfaces, generous space, soft rounding, one warm accent
+(`--accent`) used sparingly, and photos carrying the page. Type is Bricolage Grotesque for
+headings and Plus Jakarta Sans for body. All tokens live at the top of `assets/style.css`;
+change the palette there, not in components.
 
 Every page starts with `require_once __DIR__ . '/includes/init.php';`.
 

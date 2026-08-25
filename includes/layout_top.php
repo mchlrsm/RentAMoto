@@ -15,6 +15,9 @@ $unreadCount = $layoutUser ? unread_notification_count((int) $layoutUser['id']) 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
     <title><?php echo e($pageTitle); ?> | <?php echo e(APP_NAME); ?></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?php echo e(asset('assets/style.css')); ?>">
 </head>
 <body class="dashboard-body" data-notifications-url="<?php echo e(url('api/notifications.php')); ?>">

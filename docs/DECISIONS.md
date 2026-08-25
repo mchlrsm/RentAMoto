@@ -4,6 +4,37 @@ Amendments to [BLUEPRINT.md](BLUEPRINT.md) v1.0. Newest first.
 
 ---
 
+## D-007 — The front door is the marketplace, not the login form
+
+**Status:** Decided (2026-08-25) · **Implements:** Blueprint §12 · **Supersedes:** the
+login-at-`index.php` arrangement from the original build
+
+A renter's first encounter should be the machines available near them. Blueprint §12
+already says so — it lists **Public: Home · Browse Motorcycles · Motorcycle Details** —
+but the app opened on a login form, which is a marketplace with its shop window boarded up.
+
+**Decision:**
+
+- `index.php` is the **public** home: available motorcycles, grouped by area, browsable
+  with no account.
+- `login.php` holds the login page (moved). `require_login()` and `logout.php` redirect
+  there.
+- Signing in is required to **book**, not to look. Listing cards link to the details page
+  when signed in and to `login.php` when not.
+
+**Public visibility rule:** only `status = ACTIVE` **and** `verification_status = VERIFIED`
+listings are ever queried on the public page — Booking Rule 2, enforced in the WHERE clause
+rather than in the template.
+
+**What shipped now vs. M4.** This is the discovery path and the listing grid: area chips
+built from the locations that actually have stock, a keyword search that filters
+server-side (shareable URL, works with JavaScript off) and narrows in place client-side via
+the `field:input` event (D-006), and an owner call-to-action for the supply side. The full
+M4 scope — price/brand/type/cc/transmission/fuel filters, sorting, pagination, and the
+motorcycle details page — is unchanged and still M4.
+
+---
+
 ## D-006 — The system is event-driven end to end
 
 **Status:** Decided (2026-08-25) · **Amends:** Blueprint §5, §6 · **Applies to:** every milestone

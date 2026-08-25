@@ -64,25 +64,25 @@ $navItems    = [
 require __DIR__ . '/../includes/layout_top.php';
 ?>
 <div class="stats-grid">
-    <div class="stat-card blue">
+    <div class="stat-card primary">
         <span class="stat-label">Total Users</span>
         <strong><?php echo e((int) $users['total']); ?></strong>
     </div>
-    <div class="stat-card green">
+    <div class="stat-card ok">
         <span class="stat-label">Verified Motorcycles</span>
         <strong><?php echo e((int) $motorcycles['verified']); ?></strong>
     </div>
-    <div class="stat-card yellow">
+    <div class="stat-card warn">
         <span class="stat-label">Pending Verifications</span>
         <strong><?php echo e($verifications); ?></strong>
     </div>
-    <div class="stat-card red">
+    <div class="stat-card value">
         <span class="stat-label">Total Rental Value</span>
-        <strong><?php echo e(money_format_display($bookings['total_value'])); ?></strong>
+        <strong><?php echo e(money_short($bookings['total_value'])); ?></strong>
     </div>
 </div>
 
-<div class="stats-grid">
+<div class="stats-grid secondary">
     <div class="stat-card">
         <span class="stat-label">Active Owners</span>
         <strong><?php echo e((int) $users['active_owners']); ?></strong>
@@ -116,7 +116,7 @@ require __DIR__ . '/../includes/layout_top.php';
                     <li>
                         <span><?php echo e($booking['brand'] . ' ' . $booking['model']); ?>
                               <small><?php echo e($booking['reference']); ?> · <?php echo e($booking['renter_name']); ?></small></span>
-                        <strong><span class="status-chip"><?php echo e($booking['status']); ?></span></strong>
+                        <strong><span class="status-chip status-<?php echo e(strtolower($booking['status'])); ?>"><?php echo e(ucfirst(strtolower(str_replace('_', ' ', $booking['status'])))); ?></span></strong>
                     </li>
                 <?php endforeach; ?>
             </ul>
