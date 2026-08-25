@@ -47,11 +47,21 @@ if (is_post()) {
             [$decision, $decision === 'REJECTED' ? $reason : null, $admin['id'], $row['id']]
         );
 
-        // A verified ID is what turns a PENDING account into an ACTIVE one.
+        // A verified ID is what turns a PENDING account into an ACTIVE one...
         if ($decision === 'VERIFIED'
             && $row['verification_type'] === 'IDENTITY'
             && $row['user_status'] === 'PENDING') {
             query("UPDATE users SET status = 'ACTIVE' WHERE id = ?", [$row['user_id']]);
+        }
+
+        // ...and revoking it stands the account back down, so users.status never
+        // claims ACTIVE for someone whose identity is no longer accepted. SUSPENDED
+        // and BANNED are admin decisions of their own and are left alone.
+        if ($decision === 'REJECTED'
+            && $row['verification_type'] === 'IDENTITY'
+            && $row['status'] === 'VERIFIED'
+            && $row['user_status'] === 'ACTIVE') {
+            query("UPDATE users SET status = 'PENDING' WHERE id = ?", [$row['user_id']]);
         }
 
         write_admin_action((int) $admin['id'], 'VERIFICATION_' . $decision,
@@ -59,6 +69,11 @@ if (is_post()) {
     });
 
     $label = $row['verification_type'] === 'IDENTITY' ? 'identity document' : "driver's licence";
+
+    $wasRevoked = $decision === 'REJECTED'
+        && $row['verification_type'] === 'IDENTITY'
+        && $row['status'] === 'VERIFIED'
+        && $row['user_status'] === 'ACTIVE';
 
     emit('verification.' . strtolower($decision), [
         'actor_id'    => (int) $admin['id'],
@@ -70,7 +85,8 @@ if (is_post()) {
             'title'   => $decision === 'VERIFIED' ? 'Verification approved' : 'Verification rejected',
             'body'    => $decision === 'VERIFIED'
                 ? 'Your ' . $label . ' was approved.'
-                : 'Your ' . $label . ' was rejected: ' . $reason,
+                : 'Your ' . $label . ' was rejected: ' . $reason
+                  . ($wasRevoked ? ' Your account is inactive until you resubmit.' : ''),
             'link'    => 'renter/verification.php',
         ]],
     ]);

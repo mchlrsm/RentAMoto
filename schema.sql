@@ -1,6 +1,12 @@
 -- RentAMoto — complete schema (Blueprint §7 + DECISIONS D-003).
 -- Re-runnable: drops and rebuilds the whole database.
 -- Money is DECIMAL(10,2) everywhere. DATETIME columns hold Asia/Manila local time (D-003 #7).
+--
+-- ON DELETE policy (D-008): rows that are a *record of what happened* — bookings,
+-- payments, deposits, damage reports, disputes, ratings — are ON DELETE RESTRICT, so a
+-- user or listing can never be deleted out from under its own history. Retire an account
+-- with users.status and a listing with motorcycles.status instead. Only rows that are
+-- genuinely part of their parent (photos, documents, status history, evidence) CASCADE.
 
 DROP DATABASE IF EXISTS rentamoto;
 CREATE DATABASE rentamoto CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -167,9 +173,9 @@ CREATE TABLE bookings (
     INDEX idx_bookings_conflict (motorcycle_id, status, start_datetime, end_datetime),
     INDEX idx_bookings_renter (renter_id, status),
     INDEX idx_bookings_owner  (owner_id, status),
-    CONSTRAINT fk_bookings_renter     FOREIGN KEY (renter_id)     REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT fk_bookings_owner      FOREIGN KEY (owner_id)      REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT fk_bookings_motorcycle FOREIGN KEY (motorcycle_id) REFERENCES motorcycles(id) ON DELETE CASCADE,
+    CONSTRAINT fk_bookings_renter     FOREIGN KEY (renter_id)     REFERENCES users(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_bookings_owner      FOREIGN KEY (owner_id)      REFERENCES users(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_bookings_motorcycle FOREIGN KEY (motorcycle_id) REFERENCES motorcycles(id) ON DELETE RESTRICT,
     CONSTRAINT chk_bookings_window CHECK (end_datetime > start_datetime)
 ) ENGINE=InnoDB;
 
@@ -205,8 +211,8 @@ CREATE TABLE payments (
     updated_at            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_payments_booking (booking_id, payment_type),
     INDEX idx_payments_user (user_id, status),
-    CONSTRAINT fk_payments_booking FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE,
-    CONSTRAINT fk_payments_user    FOREIGN KEY (user_id)    REFERENCES users(id) ON DELETE CASCADE
+    CONSTRAINT fk_payments_booking FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_payments_user    FOREIGN KEY (user_id)    REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 -- D-003 #3: deduction_amount is a stored snapshot written once at resolution.
@@ -222,7 +228,7 @@ CREATE TABLE security_deposits (
     processed_at     DATETIME NULL,
     created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT fk_deposits_booking FOREIGN KEY (booking_id)   REFERENCES bookings(id) ON DELETE CASCADE,
+    CONSTRAINT fk_deposits_booking FOREIGN KEY (booking_id)   REFERENCES bookings(id) ON DELETE RESTRICT,
     CONSTRAINT fk_deposits_admin   FOREIGN KEY (processed_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
@@ -239,7 +245,7 @@ CREATE TABLE payouts (
     created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_payouts_owner (owner_id, status),
-    CONSTRAINT fk_payouts_owner   FOREIGN KEY (owner_id)   REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_payouts_owner   FOREIGN KEY (owner_id)   REFERENCES users(id) ON DELETE RESTRICT,
     CONSTRAINT fk_payouts_booking FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
@@ -298,8 +304,8 @@ CREATE TABLE damage_reports (
     created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_damages_booking (booking_id, status),
-    CONSTRAINT fk_damages_booking  FOREIGN KEY (booking_id)  REFERENCES bookings(id) ON DELETE CASCADE,
-    CONSTRAINT fk_damages_reporter FOREIGN KEY (reported_by) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_damages_booking  FOREIGN KEY (booking_id)  REFERENCES bookings(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_damages_reporter FOREIGN KEY (reported_by) REFERENCES users(id) ON DELETE RESTRICT,
     CONSTRAINT fk_damages_resolver FOREIGN KEY (resolved_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
@@ -333,10 +339,10 @@ CREATE TABLE ratings (
     UNIQUE KEY uq_rating_once (booking_id, rater_id, rating_type),
     INDEX idx_ratings_motorcycle (motorcycle_id),
     INDEX idx_ratings_ratee (ratee_id),
-    CONSTRAINT fk_ratings_booking    FOREIGN KEY (booking_id)    REFERENCES bookings(id) ON DELETE CASCADE,
-    CONSTRAINT fk_ratings_rater      FOREIGN KEY (rater_id)      REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT fk_ratings_ratee      FOREIGN KEY (ratee_id)      REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT fk_ratings_motorcycle FOREIGN KEY (motorcycle_id) REFERENCES motorcycles(id) ON DELETE CASCADE,
+    CONSTRAINT fk_ratings_booking    FOREIGN KEY (booking_id)    REFERENCES bookings(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_ratings_rater      FOREIGN KEY (rater_id)      REFERENCES users(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_ratings_ratee      FOREIGN KEY (ratee_id)      REFERENCES users(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_ratings_motorcycle FOREIGN KEY (motorcycle_id) REFERENCES motorcycles(id) ON DELETE RESTRICT,
     CONSTRAINT chk_rating_range CHECK (overall_rating BETWEEN 1 AND 5)
 ) ENGINE=InnoDB;
 
@@ -373,9 +379,9 @@ CREATE TABLE disputes (
     created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_disputes_booking (booking_id, status),
-    CONSTRAINT fk_disputes_booking  FOREIGN KEY (booking_id)  REFERENCES bookings(id) ON DELETE CASCADE,
-    CONSTRAINT fk_disputes_raiser   FOREIGN KEY (raised_by)   REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT fk_disputes_against  FOREIGN KEY (against_id)  REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_disputes_booking  FOREIGN KEY (booking_id)  REFERENCES bookings(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_disputes_raiser   FOREIGN KEY (raised_by)   REFERENCES users(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_disputes_against  FOREIGN KEY (against_id)  REFERENCES users(id) ON DELETE RESTRICT,
     CONSTRAINT fk_disputes_resolver FOREIGN KEY (resolved_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 

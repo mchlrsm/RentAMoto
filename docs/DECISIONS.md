@@ -4,6 +4,57 @@ Amendments to [BLUEPRINT.md](BLUEPRINT.md) v1.0. Newest first.
 
 ---
 
+## D-008 — History outlives the account; retire, never delete
+
+**Status:** Decided (2026-08-25) · **Amends:** Blueprint §7 · **Found by:** the logic audit
+
+The original foreign keys made every history table `ON DELETE CASCADE` from `users` and
+`motorcycles`. Deleting one user erased their bookings, and the cascade continued into
+`payments`, `security_deposits`, `damage_reports`, `disputes`, and `ratings`. Deleting a
+listing did the same to its completed rentals. This was proven, not theorised: a COMPLETED
+rental with a PAID payment and a REFUNDED deposit vanished on a single `DELETE FROM users`.
+
+That contradicts D-003 #3 — the ledger is append-only — and it would destroy the evidence
+a dispute depends on.
+
+**Decision:** rows that record *what happened* are `ON DELETE RESTRICT`:
+
+`bookings` (renter, owner, motorcycle) · `payments` · `security_deposits` · `payouts` ·
+`damage_reports` · `disputes` · `ratings`
+
+Rows that are genuinely *part of* their parent still cascade: `user_profiles`,
+`user_verifications`, `notifications`, `motorcycle_photos`, `motorcycle_documents`,
+`motorcycle_availability`, `booking_status_history`, `rental_inspections`,
+`inspection_photos`, `damage_report_photos`, `dispute_evidence`.
+
+**Consequence:** the database now refuses to delete a user or a listing that has history.
+That is the intended answer, not an obstacle to work around:
+
+- Retire an account with `users.status` — `DEACTIVATED`, `SUSPENDED`, `BANNED`.
+- Retire a listing with `motorcycles.status` — `INACTIVE`. **M3's owner "delete" must set
+  `INACTIVE`, not issue a `DELETE`.**
+- A user who never transacted can still be deleted outright, and their profile,
+  verifications, and notifications go with them.
+
+**Also fixed in the same pass:**
+
+1. **Revoking a verified ID left the account reading `ACTIVE`.** Booking was correctly
+   blocked (eligibility checks the verification rows, not the status column), but
+   `users.status` claimed otherwise. Rejecting a previously `VERIFIED` identity now stands
+   an `ACTIVE` account back down to `PENDING` and says so in the notification.
+   `SUSPENDED` / `BANNED` are separate admin decisions and are left alone.
+2. **A failed second upload could destroy the first.** `renter/verification.php` deleted
+   the old file before storing the new one, so a mid-way `UploadError` left the user with
+   neither. New files are now stored first, the row is written, and only then are the
+   superseded files removed; a failure cleans up what it wrote and leaves the submission
+   exactly as it was.
+
+**Regression cover:** `tests/` holds the audit as runnable assertions — `rules_test.php`,
+`constraints_test.php`, `retention_test.php`. 53 assertions, all naming the decision they
+protect.
+
+---
+
 ## D-007 — The front door is the marketplace, not the login form
 
 **Status:** Decided (2026-08-25) · **Implements:** Blueprint §12 · **Supersedes:** the

@@ -53,6 +53,12 @@ see [DECISIONS.md](DECISIONS.md) D-004.
 - `assets/` — `style.css`, `app.js` (browser event core), `login.js`, `register.js`,
   `notifications.js`, `browse.js`
 
+## Tests
+
+`tests/` holds assertions about the business rules — pricing, eligibility, blocking
+statuses, what the database refuses, and that history survives deletion. See
+[tests/README.md](../tests/README.md).
+
 ## Design
 
 Marketplace calm: white surfaces, generous space, soft rounding, one warm accent

@@ -153,7 +153,8 @@ the user.
 `renter_is_eligible($user)` (D-003 #9) returns true.
 
 ### M3 — Motorcycles
-Owner CRUD. Multi-photo upload with `photo_type` and `sort_order`. OR/CR document upload.
+Owner CRUD — note that "delete" means setting `status = INACTIVE`, not a SQL `DELETE`;
+the database refuses to delete a listing that has bookings (D-008). Multi-photo upload with `photo_type` and `sort_order`. OR/CR document upload.
 Submit for approval → `PENDING_APPROVAL`. Admin approves → `verification_status =
 VERIFIED`. Owner toggles `ACTIVE` / `INACTIVE`.
 

@@ -65,20 +65,33 @@ if (is_post()) {
         redirect('renter/verification.php');
     }
 
-    try {
-        $paths = [
-            'document_front' => $existing['document_front'] ?? null,
-            'document_back'  => $existing['document_back'] ?? null,
-            'selfie'         => $existing['selfie'] ?? null,
-        ];
+    $paths    = [
+        'document_front' => $existing['document_front'] ?? null,
+        'document_back'  => $existing['document_back'] ?? null,
+        'selfie'         => $existing['selfie'] ?? null,
+    ];
+    $superseded = [];   // old files, deleted only once the new row is safely written
+    $written    = [];   // new files, cleaned up if anything below fails
 
+    try {
         foreach (array_keys($paths) as $field) {
             if (has_upload($field)) {
-                delete_upload($paths[$field]);   // replace, don't accumulate
-                $paths[$field] = store_upload($_FILES[$field], $config['subdir'], strtolower($type));
+                $stored = store_upload($_FILES[$field], $config['subdir'], strtolower($type));
+                $written[] = $stored;
+
+                if ($paths[$field]) {
+                    $superseded[] = $paths[$field];
+                }
+
+                $paths[$field] = $stored;
             }
         }
     } catch (UploadError $e) {
+        // One file failed, so keep the submission exactly as it was.
+        foreach ($written as $orphan) {
+            delete_upload($orphan);
+        }
+
         flash('error', $e->getMessage());
         redirect('renter/verification.php');
     }
@@ -104,6 +117,11 @@ if (is_post()) {
             'status'     => 'PENDING',
         ]
     );
+
+    // The row is written, so the files it replaced are safe to remove.
+    foreach ($superseded as $old) {
+        delete_upload($old);
+    }
 
     // Tell every admin there is something to review.
     $admins = fetch_all("SELECT id FROM users WHERE role = 'ADMIN' AND status = 'ACTIVE'");
