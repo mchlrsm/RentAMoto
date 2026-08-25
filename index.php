@@ -27,15 +27,15 @@ if (is_post()) {
                 $message = 'This account is ' . strtolower($user['status']) . '. Contact the administrator.';
             } else {
                 login_user($user);
-                query(
-                    'INSERT INTO audit_logs (user_id, action, target_type, target_id, description, ip_address, user_agent)
-                     VALUES (?, ?, ?, ?, ?, ?, ?)',
-                    [
-                        $user['id'], 'LOGIN', 'user', $user['id'], 'Successful login',
-                        $_SERVER['REMOTE_ADDR'] ?? null,
-                        substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 255),
-                    ]
-                );
+
+                // Publish the domain event; the subscribers in includes/events.php
+                // write the audit row. This page never touches audit_logs itself.
+                emit('auth.login', [
+                    'actor_id'    => (int) $user['id'],
+                    'target_type' => 'user',
+                    'target_id'   => (int) $user['id'],
+                    'description' => 'Successful login as ' . $user['role'],
+                ]);
 
                 $redirectTo = home_for_role($user['role']);
 
@@ -61,9 +61,10 @@ if (is_post()) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RentAMoto Login</title>
-    <link rel="stylesheet" href="assets/style.css">
+    <link rel="stylesheet" href="<?php echo e(asset('assets/style.css')); ?>">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="assets/login.js" defer></script>
+    <script src="<?php echo e(asset('assets/app.js')); ?>" defer></script>
+    <script src="<?php echo e(asset('assets/login.js')); ?>" defer></script>
 </head>
 <body>
     <main class="login-page">
@@ -83,7 +84,7 @@ if (is_post()) {
                 </script>
             <?php endif; ?>
 
-            <form method="POST" action="index.php" class="login-form" id="login-form">
+            <form method="POST" action="index.php" class="login-form" id="login-form" data-async>
                 <?php echo csrf_field(); ?>
 
                 <div class="field-group">
@@ -113,5 +114,6 @@ if (is_post()) {
             </p>
         </section>
     </main>
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 </body>
 </html>

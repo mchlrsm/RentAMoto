@@ -46,19 +46,6 @@ if (is_post()) {
             );
 
             query('INSERT INTO user_profiles (user_id) VALUES (?)', [$id]);
-            query(
-                'INSERT INTO audit_logs (user_id, action, target_type, target_id, description, ip_address)
-                 VALUES (?, ?, ?, ?, ?, ?)',
-                [$id, 'REGISTER', 'user', $id, 'Account created as ' . $role, $_SERVER['REMOTE_ADDR'] ?? null]
-            );
-            query(
-                'INSERT INTO notifications (user_id, type, title, body, link) VALUES (?, ?, ?, ?, ?)',
-                [
-                    $id, 'ACCOUNT_CREATED', 'Welcome to RentAMoto',
-                    'Submit your identity documents to activate your account.',
-                    'verification.php',
-                ]
-            );
 
             return $id;
         });
@@ -66,6 +53,22 @@ if (is_post()) {
         login_user([
             'id' => $userId, 'name' => $name, 'email' => $email, 'role' => $role,
         ]);
+
+        // One published event; subscribers write the audit row and the welcome
+        // notification. Adding a welcome email later means adding a subscriber.
+        emit('auth.registered', [
+            'actor_id'    => $userId,
+            'target_type' => 'user',
+            'target_id'   => $userId,
+            'description' => 'Account created as ' . $role,
+            'notify'      => [[
+                'user_id' => $userId,
+                'title'   => 'Welcome to RentAMoto',
+                'body'    => 'Submit your identity documents to activate your account.',
+                'link'    => 'renter/verification.php',
+            ]],
+        ]);
+
         flash('success', 'Account created. Complete your verification to start booking.');
         redirect(home_for_role($role));
     }
@@ -79,8 +82,9 @@ $selectedRole = $_POST['role'] ?? 'RENTER';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register | RentAMoto</title>
-    <link rel="stylesheet" href="assets/style.css">
-    <script src="assets/register.js" defer></script>
+    <link rel="stylesheet" href="<?php echo e(asset('assets/style.css')); ?>">
+    <script src="<?php echo e(asset('assets/app.js')); ?>" defer></script>
+    <script src="<?php echo e(asset('assets/register.js')); ?>" defer></script>
 </head>
 <body>
     <main class="login-page">
@@ -148,5 +152,6 @@ $selectedRole = $_POST['role'] ?? 'RENTER';
             </p>
         </section>
     </main>
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 </body>
 </html>

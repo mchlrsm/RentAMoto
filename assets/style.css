@@ -611,3 +611,212 @@ button:hover,
 .stat-card:not(.blue):not(.green):not(.yellow):not(.red) strong {
     font-size: 1.6rem;
 }
+
+/* ---------------------------------------------------------------- event-driven UI */
+
+.header-user {
+    position: relative;
+}
+
+.bell-wrap {
+    position: relative;
+}
+
+.bell {
+    position: relative;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    border-radius: 12px;
+    padding: 7px 10px;
+    font-size: 1rem;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.bell:hover {
+    background: #f1f5f9;
+}
+
+.bell .nav-badge {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+}
+
+.is-hidden {
+    display: none !important;
+}
+
+.bell-panel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 320px;
+    max-height: 380px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18);
+    z-index: 40;
+}
+
+.bell-wrap.is-open .bell-panel {
+    display: block;
+}
+
+.bell-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 0.9rem;
+}
+
+.link-button {
+    border: none;
+    background: none;
+    color: #2563eb;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+}
+
+.bell-panel ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.bell-panel li {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.bell-panel li:hover {
+    background: #f8fafc;
+}
+
+.bell-panel li.is-unread {
+    border-left: 3px solid #2563eb;
+    background: #eff6ff;
+}
+
+.bell-panel li small {
+    color: #94a3b8;
+    font-size: 0.72rem;
+}
+
+.bell-panel li span {
+    color: #475569;
+}
+
+.bell-panel li.empty {
+    cursor: default;
+    color: #94a3b8;
+    justify-content: center;
+    text-align: center;
+}
+
+/* Toasts — rendered by the `notify` subscriber in app.js. */
+.toast-stack {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 60;
+}
+
+.toast {
+    min-width: 240px;
+    max-width: 360px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 0.88rem;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.25);
+    animation: toast-enter 0.25s ease-out both;
+}
+
+.toast-success { background: #059669; }
+.toast-error   { background: #dc2626; }
+.toast-info    { background: #2563eb; }
+
+@keyframes toast-enter {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Any in-flight async request tints the page — subscribed to request:start/end. */
+body.is-loading .dashboard-content {
+    cursor: progress;
+}
+
+/* Focus state driven by the focusin/focusout listeners. */
+.field-group.is-focused label {
+    color: #2563eb;
+}
+
+/* Optional event log panel — add <ul id="event-log"> to any page to watch events. */
+#event-log {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.78rem;
+}
+
+#event-log li {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+#event-log code {
+    color: #2563eb;
+    font-weight: 600;
+}
+
+#event-log small {
+    color: #94a3b8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast { animation: none; }
+}
+
+/* Header user block sits on one row: role chip, email, bell. */
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px 8px 16px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.dashboard-header {
+    position: relative;
+    z-index: 30;
+}
+
+@media (max-width: 620px) {
+    .header-user {
+        white-space: normal;
+        flex-wrap: wrap;
+    }
+
+    .bell-panel {
+        width: min(300px, 78vw);
+    }
+}

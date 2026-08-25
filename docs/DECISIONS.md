@@ -4,6 +4,62 @@ Amendments to [BLUEPRINT.md](BLUEPRINT.md) v1.0. Newest first.
 
 ---
 
+## D-006 — The system is event-driven end to end
+
+**Status:** Decided (2026-08-25) · **Amends:** Blueprint §5, §6 · **Applies to:** every milestone
+
+This is an **Event-Driven Programming** subject, and
+[LOGIN_EVENT_DRIVEN_GUIDE.md](LOGIN_EVENT_DRIVEN_GUIDE.md) §2 lists the six graded
+requirements. Those requirements are not a property of the login page — the whole
+system is built on them.
+
+**One vocabulary on both sides of the wire.** The browser and PHP use the same
+publish/subscribe model, so the same explanation covers the whole system at the defense:
+
+| Concept | Browser (`assets/app.js`) | Server (`includes/events.php`) |
+|---|---|---|
+| Publisher | `RAM.publish('action', …)` | `emit('booking.approved', …)` |
+| Subscriber | `RAM.subscribe('action', fn)` | `on_event('booking.approved', fn)` |
+| Wildcard | — | `on_event('*', fn)` — audit, notifications |
+| Loose coupling | subscribers never know the publisher | booking code never writes `notifications` or `audit_logs` |
+
+**How the six requirements are met system-wide:**
+
+1. **Event sources** — forms, buttons, inputs, and the notification bell. Marked with
+   `data-action` / `data-async` so they need no per-page wiring.
+2. **Listeners and handlers** — `app.js` registers *one* listener per event type on
+   `document`. No `onclick=` attributes anywhere; behaviour stays in JavaScript.
+3. **Propagation** — that single listener works because clicks bubble from the target up
+   to `document`, so elements rendered later are handled with no extra code. The
+   `data-confirm` guard is registered in the **capture** phase (`addEventListener(…, true)`)
+   so it can stop a destructive click *before* the bubbling handler runs. Both phases are
+   used for a real reason, not as a demonstration.
+4. **Synchronous vs asynchronous** — `RAM.request()` wraps `fetch()` and publishes
+   `request:start` → `request:success` | `request:error` → `request:end`. The page keeps
+   responding to events while PHP works. JSON endpoints live in `api/`.
+5. **Common event types** — mouse (delegated `click`), keyboard (`keydown`; Escape closes
+   panels, Enter submits through the form's `submit` event), form (`submit`), focus/blur
+   (`focusin` / `focusout`), input (`input` clears errors and drives live checklists).
+6. **Observer / subscriber** — `RAM.subscribe` / `RAM.publish` in the browser,
+   `on_event` / `emit` in PHP. Toasts, the notification badge, the audit trail, and the
+   notification rows are all subscribers.
+
+**Cancellable custom events.** `form:validate` receives a payload with `cancel(reason)`,
+and `form:success` / `form:error` receive a `handled` flag. This mirrors the DOM's own
+`preventDefault()`, and it is how `login.js` runs its SweetAlert sequence instead of the
+default redirect without either file knowing about the other.
+
+**PHP remains the authority.** Every event-driven convenience in the browser is repeated
+server-side: validation, CSRF, prepared statements, and object-level authorization run on
+every request regardless of what JavaScript did.
+
+**Consequence for the remaining milestones.** Each one ships its interactive parts through
+this layer — a JSON endpoint under `api/`, delegated `data-action` triggers, and `emit()`
+for anything that should notify or be audited. Booking approval, payment, inspections, and
+dispute updates are domain events, not just table updates.
+
+---
+
 ## D-005 — M1 foundation conventions
 
 **Status:** Decided (2026-08-25) · **Implements:** BUILD-FAST M1

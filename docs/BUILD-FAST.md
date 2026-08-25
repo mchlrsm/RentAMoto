@@ -22,6 +22,10 @@ option that ships and log it as a new `D-xxx` entry rather than stopping.
   rather than inventing a new one.
 - **Never regress security to save time.** CSRF on every POST, prepared statements on
   every query, object-level authorization on every page that takes an ID.
+- **Ship it event-driven.** This is an Event-Driven Programming subject ([D-006]
+  (DECISIONS.md)). Interactive pieces use delegated `data-action` triggers and a JSON
+  endpoint under `api/`; anything that should notify or be audited calls `emit()`. Do not
+  hand-roll a second click handler when `RAM.subscribe('action', …)` already exists.
 
 ---
 
@@ -76,8 +80,11 @@ Demo accounts: `admin@rentamoto.com` / `admin123`, plus five seeded users on
 │              bookings.php  payments.php  deposits.php  damages.php
 │              disputes.php  reviews.php  reports.php  audit.php
 │
+├── api/       notifications.php  availability.php  search.php  bookings.php
+│              JSON endpoints for the asynchronous parts of each milestone
+│
 ├── uploads/   .htaccess (deny direct execution) — ids, licenses, photos, documents
-└── assets/    style.css, app.js
+└── assets/    style.css  app.js (event core)  login.js  register.js  notifications.js
 ```
 
 ---
@@ -106,6 +113,26 @@ carefully.
 **Done when:** `schema.sql` builds the full database clean, `seed.php` populates it,
 login routes each of the three roles to a different dashboard, and both forms reject a
 request with a missing or wrong CSRF token.
+
+### Event-driven work per milestone
+
+Every milestone from here ships its interactive parts through the event layer. The
+recurring shape is: a `data-action` trigger → the delegated listener publishes `action` →
+a subscriber calls `RAM.request()` → a JSON endpoint in `api/` → PHP validates, writes,
+and `emit()`s a domain event → subscribers write the notification and audit rows.
+
+| Milestone | Async endpoint | Domain events to `emit()` |
+|---|---|---|
+| M2 | `api/verifications.php` | `verification.submitted`, `verification.approved`, `verification.rejected` |
+| M3 | `api/motorcycles.php` | `motorcycle.submitted`, `motorcycle.approved`, `motorcycle.rejected` |
+| M4 | `api/search.php` | — (live filtering, `input` + debounce) |
+| M5 | `api/availability.php` | `booking.requested`, `booking.conflict` |
+| M6 | `api/bookings.php` | `booking.approved`, `booking.rejected`, `booking.cancelled`, `booking.expired` |
+| M7 | `api/payments.php` | `payment.recorded`, `deposit.held`, `booking.confirmed` |
+| M8 | `api/inspections.php` | `pickup.confirmed`, `rental.activated`, `return.requested` |
+| M9 | `api/damages.php` | `damage.reported`, `damage.resolved`, `deposit.resolved` |
+| M10 | `api/ratings.php` | `rating.submitted` |
+| M11 | `api/disputes.php` | `dispute.raised`, `dispute.responded`, `dispute.resolved` |
 
 ### M2 — Profiles & verification
 Profile edit with photo. ID + driver's-license upload via `includes/upload.php` (MIME

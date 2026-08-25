@@ -6,9 +6,7 @@ $layoutUser  = current_user();
 $pageTitle   = $pageTitle   ?? APP_NAME;
 $activeNav   = $activeNav   ?? '';
 $navItems    = $navItems    ?? [];
-$unreadCount = $layoutUser
-    ? (int) fetch_value('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND read_at IS NULL', [$layoutUser['id']], 0)
-    : 0;
+$unreadCount = $layoutUser ? unread_notification_count((int) $layoutUser['id']) : 0;
 ?>
 <!doctype html>
 <html lang="en">
@@ -17,9 +15,9 @@ $unreadCount = $layoutUser
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?php echo e(csrf_token()); ?>">
     <title><?php echo e($pageTitle); ?> | <?php echo e(APP_NAME); ?></title>
-    <link rel="stylesheet" href="<?php echo e(url('assets/style.css')); ?>">
+    <link rel="stylesheet" href="<?php echo e(asset('assets/style.css')); ?>">
 </head>
-<body class="dashboard-body">
+<body class="dashboard-body" data-notifications-url="<?php echo e(url('api/notifications.php')); ?>">
     <div class="dashboard-shell">
         <aside class="sidebar">
             <div class="sidebar-brand"><?php echo e(APP_NAME); ?></div>
@@ -43,17 +41,38 @@ $unreadCount = $layoutUser
                     <p class="eyebrow"><?php echo e($pageEyebrow ?? 'Dashboard'); ?></p>
                     <h1><?php echo e($pageHeading ?? $pageTitle); ?></h1>
                 </div>
-                <div class="header-user">
-                    <?php if ($layoutUser): ?>
+
+                <?php if ($layoutUser): ?>
+                    <div class="header-user">
                         <span class="role-chip role-<?php echo e(strtolower($layoutUser['role'])); ?>">
                             <?php echo e($layoutUser['role']); ?>
                         </span>
                         <span><?php echo e($layoutUser['email']); ?></span>
-                        <?php if ($unreadCount > 0): ?>
-                            <span class="nav-badge"><?php echo e($unreadCount); ?></span>
-                        <?php endif; ?>
-                    <?php endif; ?>
-                </div>
+
+                        <!-- Event source: the bell. Its click bubbles to the delegated
+                             listener in app.js, which publishes the "action" event. -->
+                        <div class="bell-wrap" data-dismissible id="notification-panel">
+                            <button type="button" class="bell" data-action="notifications:toggle"
+                                    aria-haspopup="true" aria-expanded="false" aria-label="Notifications">
+                                🔔
+                                <span class="nav-badge<?php echo $unreadCount > 0 ? '' : ' is-hidden'; ?>"
+                                      data-notification-count><?php echo e($unreadCount); ?></span>
+                            </button>
+
+                            <div class="bell-panel">
+                                <div class="bell-panel-head">
+                                    <strong>Notifications</strong>
+                                    <button type="button" class="link-button" data-action="notifications:read-all">
+                                        Mark all read
+                                    </button>
+                                </div>
+                                <ul data-notification-list>
+                                    <li class="empty">Loading…</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                <?php endif; ?>
             </header>
 
             <?php foreach (take_flashes() as $flash): ?>

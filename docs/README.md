@@ -34,13 +34,29 @@ see [DECISIONS.md](DECISIONS.md) D-004.
 - `dashboard.php` — router; redirects to the dashboard for the user's role
 - `renter/` · `owner/` · `admin/` — role areas
 - `includes/` — `init.php` (entry point), `config.php`, `db.php` (PDO), `auth.php`,
-  `csrf.php`, `validate.php`, `money.php`, `layout_top.php`, `layout_bottom.php`
+  `csrf.php`, `validate.php`, `money.php`, `events.php` (publish/subscribe), `notify.php`,
+  `audit.php`, `layout_top.php`, `layout_bottom.php`
+- `api/` — JSON endpoints for the asynchronous parts of the UI
 - `schema.sql` — the whole schema, re-runnable
 - `seed.php` — demo data
 - `uploads/` — user files; `.htaccess` denies execution
-- `assets/` — `style.css`, `app.js`, `login.js`, `register.js`
+- `assets/` — `style.css`, `app.js` (browser event core), `login.js`, `register.js`,
+  `notifications.js`
 
 Every page starts with `require_once __DIR__ . '/includes/init.php';`.
+
+## Event-driven architecture
+
+This is an Event-Driven Programming project — see [DECISIONS.md](DECISIONS.md) D-006.
+
+- **Browser:** `assets/app.js` exposes `RAM.publish` / `RAM.subscribe` and registers one
+  delegated listener per event type on `document`. Pages mark triggers with `data-action`
+  and forms with `data-async`; feature scripts subscribe rather than adding listeners.
+- **Server:** `includes/events.php` exposes `emit()` / `on_event()`. Page code publishes a
+  domain event (`emit('auth.login', …)`) and wildcard subscribers write the `audit_logs`
+  and `notifications` rows.
+- **Async:** `RAM.request()` wraps `fetch()` and publishes `request:start` /
+  `request:success` / `request:error` / `request:end`. Endpoints live in `api/`.
 
 ## Notes
 

@@ -1,94 +1,89 @@
-const registerForm = document.querySelector('#register-form');
-const emailInput = document.querySelector('#email');
-const passwordInput = document.querySelector('#password');
-const confirmPasswordInput = document.querySelector('#confirm_password');
-const emailError = document.querySelector('#email-error');
-const passwordError = document.querySelector('#password-error');
-const confirmPasswordError = document.querySelector('#confirm-password-error');
+/**
+ * Registration page — subscribers again, plus one local `input` listener for the
+ * live password checklist.
+ *
+ * This form posts normally (no data-async), so PHP renders the next page. The
+ * cancellable `form:validate` event still runs first, which is what stops a bad
+ * submission before it leaves the browser.
+ */
+(function () {
+    'use strict';
 
-const passwordRules = {
-    length: document.querySelector('#rule-length'),
-    upper: document.querySelector('#rule-upper'),
-    lower: document.querySelector('#rule-lower'),
-    number: document.querySelector('#rule-number'),
-    special: document.querySelector('#rule-special'),
-};
+    const registerForm  = document.querySelector('#register-form');
+    const emailInput    = document.querySelector('#email');
+    const passwordInput = document.querySelector('#password');
+    const confirmInput  = document.querySelector('#confirm_password');
+    const emailError    = document.querySelector('#email-error');
+    const passwordError = document.querySelector('#password-error');
+    const confirmError  = document.querySelector('#confirm-password-error');
 
-function updatePasswordRules() {
-    const password = passwordInput.value;
-    const checks = {
-        length: password.length >= 8,
-        upper: /[A-Z]/.test(password),
-        lower: /[a-z]/.test(password),
-        number: /[0-9]/.test(password),
-        special: /[^a-zA-Z0-9]/.test(password),
+    const rules = {
+        length:  document.querySelector('#rule-length'),
+        upper:   document.querySelector('#rule-upper'),
+        lower:   document.querySelector('#rule-lower'),
+        number:  document.querySelector('#rule-number'),
+        special: document.querySelector('#rule-special'),
     };
 
-    Object.entries(checks).forEach(([rule, passes]) => {
-        passwordRules[rule].classList.toggle('passed', passes);
-        passwordRules[rule].setAttribute('aria-label', `${passwordRules[rule].textContent}: ${passes ? 'complete' : 'required'}`);
+    function checkPassword() {
+        const value = passwordInput.value;
+        const checks = {
+            length:  value.length >= 8,
+            upper:   /[A-Z]/.test(value),
+            lower:   /[a-z]/.test(value),
+            number:  /[0-9]/.test(value),
+            special: /[^a-zA-Z0-9]/.test(value),
+        };
+
+        Object.entries(checks).forEach(([rule, passes]) => {
+            rules[rule].classList.toggle('passed', passes);
+            rules[rule].setAttribute('aria-label', `${rules[rule].textContent}: ${passes ? 'complete' : 'required'}`);
+        });
+
+        return Object.values(checks).every(Boolean);
+    }
+
+    // --- input event: the checklist updates on every keystroke ----------------
+    passwordInput.addEventListener('input', () => {
+        const allPass = checkPassword();
+        RAM.publish('password:strength', { valid: allPass });
     });
 
-    return Object.values(checks).every(Boolean);
-}
+    // --- subscriber: cancel the submit when anything is wrong ----------------
+    RAM.subscribe('form:validate', (gate) => {
+        if (gate.form !== registerForm) {
+            return;
+        }
 
-function clearErrors() {
-    emailInput.removeAttribute('aria-invalid');
-    passwordInput.removeAttribute('aria-invalid');
-    confirmPasswordInput.removeAttribute('aria-invalid');
-    emailError.textContent = '';
-    passwordError.textContent = '';
-    confirmPasswordError.textContent = '';
-}
+        [emailInput, passwordInput, confirmInput].forEach((input) => input.removeAttribute('aria-invalid'));
+        [emailError, passwordError, confirmError].forEach((element) => (element.textContent = ''));
 
-function validateRegistration() {
-    clearErrors();
-    const passwordIsValid = updatePasswordRules();
-    let isValid = true;
+        if (!emailInput.validity.valid) {
+            emailInput.setAttribute('aria-invalid', 'true');
+            emailError.textContent = 'Please enter a valid email address.';
+            gate.cancel('email-invalid');
+        }
 
-    if (!emailInput.validity.valid) {
-        emailInput.setAttribute('aria-invalid', 'true');
-        emailError.textContent = 'Please enter a valid email address.';
-        isValid = false;
-    }
+        if (!checkPassword()) {
+            passwordInput.setAttribute('aria-invalid', 'true');
+            passwordError.textContent = 'Complete all password requirements.';
+            gate.cancel('password-weak');
+        }
 
-    if (!passwordIsValid) {
-        passwordInput.setAttribute('aria-invalid', 'true');
-        passwordError.textContent = 'Complete all password requirements.';
-        isValid = false;
-    }
+        if (confirmInput.value !== passwordInput.value) {
+            confirmInput.setAttribute('aria-invalid', 'true');
+            confirmError.textContent = 'Passwords do not match.';
+            gate.cancel('password-mismatch');
+        }
 
-    if (confirmPasswordInput.value !== passwordInput.value) {
-        confirmPasswordInput.setAttribute('aria-invalid', 'true');
-        confirmPasswordError.textContent = 'Passwords do not match.';
-        isValid = false;
-    }
+        if (gate.cancelled) {
+            document.querySelector('[aria-invalid="true"]')?.focus();
+        }
+    });
 
-    if (!isValid) {
-        document.querySelector('[aria-invalid="true"]').focus();
-    }
-
-    return isValid;
-}
-
-emailInput.addEventListener('input', () => {
-    emailInput.removeAttribute('aria-invalid');
-    emailError.textContent = '';
-});
-
-passwordInput.addEventListener('input', () => {
-    passwordInput.removeAttribute('aria-invalid');
-    passwordError.textContent = '';
-    updatePasswordRules();
-});
-
-confirmPasswordInput.addEventListener('input', () => {
-    confirmPasswordInput.removeAttribute('aria-invalid');
-    confirmPasswordError.textContent = '';
-});
-
-registerForm.addEventListener('submit', (event) => {
-    if (!validateRegistration()) {
-        event.preventDefault();
-    }
-});
+    // The server validates all of this again — the browser is only a convenience.
+    RAM.subscribe('form:invalid', ({ reason }) => {
+        RAM.publish('notify', { type: 'error', message: 'Please fix the highlighted fields.' });
+        console.debug('registration blocked:', reason);
+    });
+}());

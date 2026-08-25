@@ -8,8 +8,10 @@ Runs under XAMPP at `http://localhost/RentAMoto/`.
 - **[BLUEPRINT.md](BLUEPRINT.md)** — master specification: scope, roles, modules,
   database tables, booking lifecycle, business rules, MVP scope, build order.
 - **[DECISIONS.md](DECISIONS.md)** — amendments that supersede the blueprint. **D-003
-  answers every open design question**; D-004 sets the stack. Read before designing
-  anything.
+  answers every open design question**; D-004 sets the stack; **D-006 makes the whole
+  system event-driven**. Read before designing anything.
+- **[LOGIN_EVENT_DRIVEN_GUIDE.md](LOGIN_EVENT_DRIVEN_GUIDE.md)** — §2 lists the six
+  graded event-driven requirements this project is marked against.
 
 Then pick the mode for the session:
 
@@ -24,8 +26,11 @@ log any change as a new `D-xxx` entry in DECISIONS.md.
 **Plain PHP + MySQL. No framework.** See [D-004](DECISIONS.md) — this supersedes the
 earlier Laravel/Inertia/React decisions, because a working plain-PHP app already exists.
 
-PHP · PDO · MySQL · vanilla JS · hand-written CSS ·
-SweetAlert2 on the login page.
+PHP · PDO · MySQL · vanilla JS · hand-written CSS · SweetAlert2 on the login page.
+
+**This is an Event-Driven Programming subject.** The architecture is publish/subscribe on
+both sides — `RAM.publish` / `RAM.subscribe` in `assets/app.js`, `emit()` / `on_event()`
+in `includes/events.php`. See [D-006](DECISIONS.md) before writing any interactive page.
 
 ## Current state (2026-08-25) — M1 complete
 
@@ -37,8 +42,12 @@ Database: the full schema — 23 tables from Blueprint §7 with every D-003 deci
 
 Shared code lives in `includes/`: `init.php` (single entry point), `config.php`, `db.php`
 (PDO + query helpers), `auth.php` (login, roles, capabilities, `require_owns()`,
-eligibility), `csrf.php`, `validate.php`, `money.php`, `layout_top.php`,
-`layout_bottom.php`. See [D-005](DECISIONS.md).
+eligibility), `csrf.php`, `validate.php`, `money.php`, `events.php` (server-side
+publish/subscribe), `notify.php`, `audit.php`, `layout_top.php`, `layout_bottom.php`.
+See [D-005](DECISIONS.md).
+
+The browser event core is `assets/app.js` (`RAM`), with `login.js`, `register.js`, and
+`notifications.js` as subscriber modules. Async endpoints live in `api/`.
 
 Next: **M2 — Profiles & verification** in BUILD-FAST.md.
 
@@ -56,3 +65,6 @@ Demo logins: `admin@rentamoto.com` / `admin123` (admin), `marco@rentamoto.com` /
 6. Money is `DECIMAL(10,2)`, never float.
 7. The booking conflict check runs inside a transaction with `SELECT ... FOR UPDATE`.
 8. MVP scope only (Blueprint §15.1). Payments are simulated — no real gateway.
+9. Interactive work goes through the event layer — delegated `data-action` triggers, a
+   JSON endpoint in `api/`, and `emit()` for anything that notifies or is audited.
+   No `onclick=` attributes, and no page writing `notifications` or `audit_logs` directly.
