@@ -7,5 +7,8 @@
 
     <script src="<?php echo e(asset('assets/app.js')); ?>"></script>
     <script src="<?php echo e(asset('assets/notifications.js')); ?>" defer></script>
+    <?php foreach ($pageScripts ?? [] as $pageScript): ?>
+        <script src="<?php echo e(asset($pageScript)); ?>" defer></script>
+    <?php endforeach; ?>
 </body>
 </html>

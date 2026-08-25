@@ -5,6 +5,13 @@ see [DECISIONS.md](DECISIONS.md) D-004.
 
 ## Setup
 
+> **One-time:** the upload folders must be writable by the web server (Apache runs as
+> `daemon` under XAMPP, not as your user), or every upload fails with "could not be saved":
+> ```
+> chmod 777 uploads uploads/*/
+> ```
+> On a real host, give the folders to the web-server user instead of using 777.
+
 1. Start Apache and MySQL in XAMPP.
 2. Build the database (drops and rebuilds `rentamoto`):
    ```
@@ -35,8 +42,9 @@ see [DECISIONS.md](DECISIONS.md) D-004.
 - `dashboard.php` — router; redirects to the dashboard for the user's role
 - `renter/` · `owner/` · `admin/` — role areas
 - `includes/` — `init.php` (entry point), `config.php`, `db.php` (PDO), `auth.php`,
-  `csrf.php`, `validate.php`, `money.php`, `events.php` (publish/subscribe), `notify.php`,
-  `audit.php`, `layout_top.php`, `layout_bottom.php`
+  `csrf.php`, `validate.php`, `money.php`, `upload.php` (safe uploads), `nav.php`
+  (role navigation), `events.php` (publish/subscribe), `notify.php`, `audit.php`,
+  `layout_top.php`, `layout_bottom.php`
 - `api/` — JSON endpoints for the asynchronous parts of the UI
 - `includes/layout_public_top.php` / `_bottom.php` — the public (signed-out) shell
 - `schema.sql` — the whole schema, re-runnable

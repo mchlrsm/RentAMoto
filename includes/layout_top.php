@@ -26,13 +26,20 @@ $unreadCount = $layoutUser ? unread_notification_count((int) $layoutUser['id']) 
             <div class="sidebar-brand"><?php echo e(APP_NAME); ?></div>
             <nav class="nav-menu">
                 <?php foreach ($navItems as $key => $item): ?>
-                    <a href="<?php echo e(url($item['href'])); ?>"
-                       class="nav-item<?php echo $activeNav === $key ? ' active' : ''; ?>">
-                        <?php echo e($item['label']); ?>
-                        <?php if (($item['badge'] ?? 0) > 0): ?>
-                            <span class="nav-badge"><?php echo e($item['badge']); ?></span>
-                        <?php endif; ?>
-                    </a>
+                    <?php if ($item['ready'] ?? true): ?>
+                        <a href="<?php echo e(url($item['href'])); ?>"
+                           class="nav-item<?php echo $activeNav === $key ? ' active' : ''; ?>">
+                            <?php echo e($item['label']); ?>
+                            <?php if (($item['badge'] ?? 0) > 0): ?>
+                                <span class="nav-badge"><?php echo e($item['badge']); ?></span>
+                            <?php endif; ?>
+                        </a>
+                    <?php else: ?>
+                        <span class="nav-item is-soon" aria-disabled="true">
+                            <?php echo e($item['label']); ?>
+                            <span class="soon-tag">Soon</span>
+                        </span>
+                    <?php endif; ?>
                 <?php endforeach; ?>
             </nav>
             <a href="<?php echo e(url('logout.php')); ?>" class="logout-btn sidebar-logout">Logout</a>

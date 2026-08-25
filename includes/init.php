@@ -100,6 +100,8 @@ require_once __DIR__ . '/csrf.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/validate.php';
 require_once __DIR__ . '/money.php';
+require_once __DIR__ . '/upload.php';
+require_once __DIR__ . '/nav.php';
 require_once __DIR__ . '/audit.php';
 require_once __DIR__ . '/notify.php';
 require_once __DIR__ . '/events.php';   // must load last — it subscribes using the two above

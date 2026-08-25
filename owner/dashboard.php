@@ -37,15 +37,7 @@ $pageTitle   = 'Owner Dashboard';
 $pageEyebrow = 'Owner';
 $pageHeading = 'Welcome back, ' . $user['name'];
 $activeNav   = 'overview';
-$navItems    = [
-    'overview'    => ['label' => 'Overview',         'href' => 'owner/dashboard.php'],
-    'motorcycles' => ['label' => 'My Motorcycles',   'href' => 'owner/motorcycles.php'],
-    'requests'    => ['label' => 'Booking Requests', 'href' => 'owner/requests.php',
-                      'badge' => (int) $bookings['requests']],
-    'rentals'     => ['label' => 'Rentals',          'href' => 'owner/rentals.php'],
-    'earnings'    => ['label' => 'Earnings',         'href' => 'owner/earnings.php'],
-    'browse'      => ['label' => 'Browse',           'href' => 'renter/browse.php'],
-];
+$navItems    = nav_for($user, ['requests' => (int) $bookings['requests']]);
 
 require __DIR__ . '/../includes/layout_top.php';
 ?>
@@ -98,9 +90,9 @@ require __DIR__ . '/../includes/layout_top.php';
     <div class="panel">
         <h2>Quick Actions</h2>
         <div class="quick-actions">
-            <a class="button" href="<?php echo e(url('owner/motorcycle_form.php')); ?>">Add motorcycle</a>
-            <a class="button secondary" href="<?php echo e(url('owner/requests.php')); ?>">Review requests</a>
-            <a class="button secondary" href="<?php echo e(url('owner/earnings.php')); ?>">View earnings</a>
+            <?php echo action_link('owner/motorcycle_form.php', 'Add motorcycle', true); ?>
+            <?php echo action_link('owner/requests.php', 'Review requests'); ?>
+            <?php echo action_link('owner/earnings.php', 'View earnings'); ?>
         </div>
     </div>
 </div>

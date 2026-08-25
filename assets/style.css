@@ -1433,3 +1433,328 @@ body.is-loading .public-main {
     .toast-stack { right: var(--s3); left: var(--s3); bottom: var(--s3); }
     .foot-line { flex-direction: column; gap: var(--s1); }
 }
+
+/* ---------------------------------------------------------------- 14. M2 pages */
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s5);
+}
+
+.split-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: var(--s5);
+    align-items: start;
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--s4);
+}
+
+.muted {
+    color: var(--ink-3);
+    margin: var(--s1) 0 0;
+}
+
+.small {
+    font-size: 0.82rem;
+}
+
+textarea {
+    width: 100%;
+    padding: var(--s3) var(--s4);
+    font-family: var(--body);
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--page);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-sm);
+    resize: vertical;
+    transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+textarea:focus {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(31, 29, 27, 0.08);
+}
+
+/* File inputs — the native control, dressed to match. */
+.file-input {
+    width: 100%;
+    padding: var(--s2);
+    font-size: 0.86rem;
+    color: var(--ink-2);
+    background: var(--tint);
+    border: 1px dashed var(--line-2);
+    border-radius: var(--r-sm);
+    cursor: pointer;
+}
+
+.file-input::file-selector-button {
+    margin-right: var(--s3);
+    padding: var(--s2) var(--s3);
+    font-family: var(--body);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--page);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-sm);
+    cursor: pointer;
+}
+
+.file-input:hover {
+    border-color: var(--ink-4);
+}
+
+/* Definition lists used for record detail. */
+.detail-list {
+    display: grid;
+    gap: var(--s2);
+    margin: 0;
+}
+
+.detail-list > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s4);
+    padding-bottom: var(--s2);
+    border-bottom: 1px solid var(--line);
+}
+
+.detail-list > div:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.detail-list dt {
+    font-size: 0.88rem;
+    color: var(--ink-3);
+}
+
+.detail-list dd {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-align: right;
+}
+
+/* --- verification --------------------------------------------------------- */
+
+.doc-panel .doc-head,
+.review-card .review-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s4);
+    margin-bottom: var(--s4);
+}
+
+.doc-form {
+    margin-top: var(--s4);
+    padding-top: var(--s4);
+    border-top: 1px solid var(--line);
+}
+
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    margin-bottom: var(--s5);
+}
+
+.review-card {
+    transition: opacity 0.26s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.review-card.is-busy {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.review-card.is-settled {
+    border-color: var(--good);
+    box-shadow: 0 0 0 3px var(--good-tint);
+}
+
+.review-actions {
+    display: flex;
+    gap: var(--s3);
+    margin-top: var(--s4);
+    padding-top: var(--s4);
+    border-top: 1px solid var(--line);
+}
+
+.review-actions .button {
+    width: auto;
+    flex: none;
+}
+
+.doc-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+    margin-top: var(--s4);
+}
+
+.doc-thumb {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    width: 7.5rem;
+    font-size: 0.78rem;
+    color: var(--ink-3);
+    text-decoration: none;
+}
+
+.doc-thumb img,
+.doc-thumb-pdf {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 5rem;
+    object-fit: cover;
+    font-weight: 700;
+    color: var(--ink-3);
+    background: var(--tint-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    transition: transform 0.2s var(--spring), border-color 0.16s var(--ease);
+}
+
+.doc-thumb:hover img,
+.doc-thumb:hover .doc-thumb-pdf {
+    transform: scale(1.03);
+    border-color: var(--ink);
+}
+
+/* Statuses used outside the booking lifecycle. */
+.status-chip.status-verified  { background: var(--good-tint); color: var(--good); }
+.status-chip.status-rejected  { background: var(--bad-tint);  color: var(--bad); }
+.status-chip.status-none,
+.status-chip.status-deactivated { background: var(--tint-2);  color: var(--ink-3); }
+.status-chip.status-suspended,
+.status-chip.status-banned    { background: var(--bad-tint);  color: var(--bad); }
+
+/* Nav entries whose page has not been built yet — honest, not a dead link. */
+.nav-item.is-soon {
+    color: var(--ink-4);
+    cursor: not-allowed;
+}
+
+.nav-item.is-soon:hover {
+    background: transparent;
+    color: var(--ink-4);
+}
+
+.soon-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--ink-4);
+    background: var(--tint-2);
+    padding: 1px var(--s2);
+    border-radius: var(--r-pill);
+}
+
+@media (max-width: 1080px) {
+    .split-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------------------------------------------------------------- 15. details page */
+
+.gallery {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+}
+
+.gallery-main {
+    aspect-ratio: 16 / 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--tint-2);
+    border-radius: var(--r-lg);
+    overflow: hidden;
+}
+
+.gallery-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gallery-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--s2);
+}
+
+.gallery-strip img {
+    aspect-ratio: 1;
+    width: 100%;
+    object-fit: cover;
+    border-radius: var(--r-md);
+    cursor: pointer;
+    transition: transform 0.2s var(--spring), opacity 0.16s var(--ease);
+}
+
+.gallery-strip img:hover {
+    transform: scale(1.03);
+    opacity: 0.9;
+}
+
+/* The booking box rides along as the details scroll. */
+.booking-box {
+    position: sticky;
+    top: var(--s5);
+    box-shadow: var(--shadow-2);
+}
+
+.booking-box .bike-rate {
+    margin: 0 0 var(--s3);
+}
+
+.booking-box .bike-rate strong {
+    font-family: var(--display);
+    font-size: 1.7rem;
+}
+
+.booking-box .detail-list {
+    margin: var(--s4) 0;
+}
+
+.booking-box .button {
+    width: 100%;
+}
+
+.owner-name {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+@media (max-width: 1080px) {
+    .booking-box { position: static; }
+}
+
+/* A call-to-action whose page isn't built yet — visibly not clickable. */
+.is-soon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    color: var(--ink-4);
+    background: var(--tint);
+    border: 1px dashed var(--line-2);
+    cursor: not-allowed;
+    pointer-events: none;
+}

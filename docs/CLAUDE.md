@@ -51,7 +51,7 @@ See [D-005](DECISIONS.md).
 The browser event core is `assets/app.js` (`RAM`), with `login.js`, `register.js`, and
 `notifications.js` as subscriber modules. Async endpoints live in `api/`.
 
-Next: **M2 — Profiles & verification** in BUILD-FAST.md.
+Next: **M3 — Motorcycles** (owner CRUD, photos, OR/CR, admin approval) in BUILD-FAST.md.
 
 Demo logins: `admin@rentamoto.com` / `admin123` (admin), `marco@rentamoto.com` /
 `Password123!` (owner), `jenny@rentamoto.com` / `Password123!` (renter).

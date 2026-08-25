@@ -49,17 +49,7 @@ $pageTitle   = 'Admin Dashboard';
 $pageEyebrow = 'Administrator';
 $pageHeading = 'Platform Overview';
 $activeNav   = 'overview';
-$navItems    = [
-    'overview'      => ['label' => 'Overview',      'href' => 'admin/dashboard.php'],
-    'users'         => ['label' => 'Users',         'href' => 'admin/users.php'],
-    'verifications' => ['label' => 'Verifications', 'href' => 'admin/verifications.php', 'badge' => $verifications],
-    'motorcycles'   => ['label' => 'Motorcycles',   'href' => 'admin/motorcycles.php',
-                        'badge' => (int) $motorcycles['awaiting_approval']],
-    'bookings'      => ['label' => 'Bookings',      'href' => 'admin/bookings.php'],
-    'payments'      => ['label' => 'Payments',      'href' => 'admin/payments.php'],
-    'disputes'      => ['label' => 'Disputes',      'href' => 'admin/disputes.php', 'badge' => $openDisputes],
-    'audit'         => ['label' => 'Audit Log',     'href' => 'admin/audit.php'],
-];
+$navItems    = nav_for($user, ['verifications' => $verifications, 'listings' => (int) $motorcycles['awaiting_approval'], 'disputes' => $openDisputes]);
 
 require __DIR__ . '/../includes/layout_top.php';
 ?>
@@ -126,9 +116,9 @@ require __DIR__ . '/../includes/layout_top.php';
     <div class="panel">
         <h2>Queues</h2>
         <div class="quick-actions">
-            <a class="button" href="<?php echo e(url('admin/verifications.php')); ?>">Verifications (<?php echo e($verifications); ?>)</a>
-            <a class="button secondary" href="<?php echo e(url('admin/motorcycles.php')); ?>">Listing approvals (<?php echo e((int) $motorcycles['awaiting_approval']); ?>)</a>
-            <a class="button secondary" href="<?php echo e(url('admin/disputes.php')); ?>">Disputes (<?php echo e($openDisputes); ?>)</a>
+            <?php echo action_link('admin/verifications.php', 'Verifications (' . $verifications . ')', true); ?>
+            <?php echo action_link('admin/motorcycles.php', 'Listing approvals (' . (int) $motorcycles['awaiting_approval'] . ')'); ?>
+            <?php echo action_link('admin/disputes.php', 'Disputes (' . $openDisputes . ')'); ?>
         </div>
     </div>
 </div>

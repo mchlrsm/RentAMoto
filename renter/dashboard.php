@@ -30,13 +30,7 @@ $pageTitle   = 'Renter Dashboard';
 $pageEyebrow = 'Renter';
 $pageHeading = 'Welcome back, ' . $user['name'];
 $activeNav   = 'overview';
-$navItems    = [
-    'overview'     => ['label' => 'Overview',      'href' => 'renter/dashboard.php'],
-    'browse'       => ['label' => 'Browse',        'href' => 'renter/browse.php'],
-    'bookings'     => ['label' => 'My Bookings',   'href' => 'renter/bookings.php'],
-    'verification' => ['label' => 'Verification',  'href' => 'renter/verification.php'],
-    'profile'      => ['label' => 'Profile',       'href' => 'renter/profile.php'],
-];
+$navItems    = nav_for($user, []);
 
 require __DIR__ . '/../includes/layout_top.php';
 ?>
@@ -71,7 +65,7 @@ require __DIR__ . '/../includes/layout_top.php';
     <div class="panel">
         <h2>Recent Bookings</h2>
         <?php if (!$recent): ?>
-            <p class="empty">No bookings yet. <a href="<?php echo e(url('renter/browse.php')); ?>">Browse motorcycles</a></p>
+            <p class="empty">No bookings yet. <a href="<?php echo e(url('renter/browse.php')); ?>">Find a motorcycle</a></p>
         <?php else: ?>
             <ul class="booking-list">
                 <?php foreach ($recent as $booking): ?>
@@ -88,9 +82,9 @@ require __DIR__ . '/../includes/layout_top.php';
     <div class="panel">
         <h2>Quick Actions</h2>
         <div class="quick-actions">
-            <a class="button" href="<?php echo e(url('renter/browse.php')); ?>">Browse motorcycles</a>
-            <a class="button secondary" href="<?php echo e(url('renter/bookings.php')); ?>">My bookings</a>
-            <a class="button secondary" href="<?php echo e(url('renter/verification.php')); ?>">Verification</a>
+            <?php echo action_link('renter/browse.php', 'Browse motorcycles', true); ?>
+            <?php echo action_link('renter/bookings.php', 'My bookings'); ?>
+            <?php echo action_link('renter/verification.php', 'Verification'); ?>
         </div>
     </div>
 </div>

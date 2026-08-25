@@ -29,7 +29,7 @@ option that ships and log it as a new `D-xxx` entry rather than stopping.
 
 ---
 
-## Current state (2026-08-25) — M1 done, M2 next
+## Current state (2026-08-25) — M1 + M2 done, M3 next
 
 Working: registration with password rules and a renter/owner choice, login (AJAX path +
 SweetAlert2), logout, CSRF on every POST, role-routing `dashboard.php`, and three role
@@ -40,6 +40,15 @@ Stack: PHP + PDO + vanilla JS + hand-written CSS in `assets/style.css`. XAMPP at
 
 Database: all 23 tables from Blueprint §7 with D-003 applied. `schema.sql` rebuilds it,
 `seed.php` fills it (idempotent). Conventions logged as [D-005](DECISIONS.md).
+
+M2 shipped: `includes/upload.php` (real MIME check, size cap, server-generated
+filename), renter verification submit/resubmit, profile edit, the admin review queue
+(approve/reject with reason, approving an ID activates the account), plus signed-in
+browse and the motorcycle details page the listing cards point at.
+
+**No page ever shows a dead link** — `includes/nav.php` checks whether a page exists and
+renders unbuilt entries as a disabled "Soon" chip. Milestones light up their own nav
+entries as they land.
 
 Demo accounts: `admin@rentamoto.com` / `admin123`, plus five seeded users on
 `Password123!` — see `docs/README.md`.
