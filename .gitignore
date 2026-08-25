@@ -1,0 +1,4 @@
+.DS_Store
+uploads/*/*
+!uploads/*/.gitkeep
+includes/config.local.php

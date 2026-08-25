@@ -1,0 +1,301 @@
+# Decisions & Open Questions
+
+Amendments to [BLUEPRINT.md](BLUEPRINT.md) v1.0. Newest first.
+
+---
+
+## D-005 — M1 foundation conventions
+
+**Status:** Decided (2026-08-25) · **Implements:** BUILD-FAST M1
+
+Small choices made while building the foundation, logged so they are not re-litigated:
+
+1. **`users.full_name` → `users.name`.** Matches Blueprint §7.1. The session key stays
+   `$_SESSION['user_name']`.
+2. **`includes/init.php` is the single entry point.** It boots the session, timezone, and
+   error handling, defines the small helpers (`e()`, `url()`, `redirect()`, `flash()`,
+   `json_response()`), then loads `db.php`, `csrf.php`, `auth.php`, `validate.php`,
+   `money.php`. Every page starts with one `require_once`, and `config.php` stays
+   constants-only as the target file layout specifies.
+3. **Statuses are MySQL `ENUM`s, not lookup tables.** The value sets are fixed by the
+   blueprint and never edited at runtime, so an ENUM enforces them at the database level
+   with no join. `booking_status_history.from_status` / `to_status` are `VARCHAR` so the
+   history survives a future enum change.
+4. **`bookings.reference`** — a unique human-quotable booking code, needed for payment
+   references and for the defense demo. Additive to Blueprint §7.7.
+5. **Registration picks `RENTER` or `OWNER`**; `ADMIN` is never self-assignable. New
+   accounts are `PENDING` and become `ACTIVE` when an admin approves their verification
+   (M2), which is exactly what `renter_is_eligible()` / `owner_is_eligible()` check
+   (D-003 #9).
+6. **`require_owns(...$ownerIds)`** is the object-level authorization guard
+   (non-negotiable #4). Admins pass it; everyone else must match a row-owning id.
+7. **`setup_db.php` deleted.** `schema.sql` + `seed.php` replace it — a third schema
+   definition would only drift.
+8. **Uploads are non-executable** — `uploads/.htaccess` turns the PHP engine off and
+   denies script extensions, ahead of the upload handling in M2.
+
+---
+
+## D-004 — Ship on plain PHP + MySQL, not Laravel
+
+**Status:** Decided (2026-08-25) · **Supersedes:** D-001, D-002
+
+A working plain-PHP application already exists — `config.php`, `index.php` (login),
+`register.php`, `dashboard.php`, `logout.php`, `assets/`, with sessions, prepared
+statements, and `password_hash()`. Auth is done and correct.
+
+Moving to Laravel now means discarding that, installing a framework, and learning
+migrations, Eloquent, routing, Blade, middleware, and policies before the next feature
+ships. On a finish-fast track that trade does not pay.
+
+**Decision:** continue in plain PHP + MySQL. No framework.
+
+**What this costs, and how it's covered:**
+
+| Laravel would give | Hand-rolled replacement |
+|---|---|
+| CSRF protection | `includes/csrf.php` — `csrf_field()` / `verify_csrf()`, on every POST |
+| Auth middleware | `includes/auth.php` — `require_login()`, `require_role()` |
+| Policies | `can_access_booking($user, $booking)` style guards, called in every page |
+| Migrations | `schema.sql` as the single versioned schema file, re-runnable |
+| Eloquent | `includes/db.php` query helpers + prepared statements |
+| Validation | `includes/validate.php` — reusable field validators |
+| Blade layouts | `includes/layout_top.php` / `layout_bottom.php` includes |
+
+**Database access switches from MySQLi to PDO** in M1. Named parameters and `fetchAll()`
+cut roughly a third of the lines off every query, and there are ~100 queries ahead. It's
+a 30-minute change across four existing files.
+
+**Blocking check (same as D-002):** if the approved proposal names Laravel or React,
+confirm with the adviser first. The database design, business rules, and every decision
+in D-003 are framework-independent and hold either way.
+
+**Note:** `docs/README.md` says the app uses PDO. It currently uses MySQLi. Fix that line
+when M1 lands.
+
+---
+
+## D-003 — All ten open questions resolved
+
+**Status:** Decided (2026-08-25) · **Closes:** the "Open questions" section below
+
+Every open question is answered here so implementation never stalls on a design
+decision. Each answer is the one to implement; the reasoning is the defense answer.
+
+### 1. Overlap prevention
+
+Application-level checks race. Use a database transaction with a row lock:
+
+```php
+DB::transaction(function () use ($data) {
+    Motorcycle::where('id', $data['motorcycle_id'])->lockForUpdate()->firstOrFail();
+
+    $conflict = Booking::where('motorcycle_id', $data['motorcycle_id'])
+        ->whereIn('status', BookingStatus::blocking())
+        ->where('start_datetime', '<', $data['end_datetime'])
+        ->where('end_datetime',   '>', $data['start_datetime'])
+        ->exists();
+
+    if ($conflict) throw new BookingConflictException();
+
+    return Booking::create($data);
+});
+```
+
+`lockForUpdate()` issues `SELECT ... FOR UPDATE`, so a second concurrent request blocks
+until the first commits, then sees the new booking. The overlap test is
+`start < other_end AND end > other_start` — two intervals overlap unless one ends before
+the other starts.
+
+**Blocking statuses** (hold the slot): `PENDING`, `OWNER_APPROVED`, `PAYMENT_PENDING`,
+`PAID`, `CONFIRMED`, `PICKUP_PENDING`, `ACTIVE`, `RETURN_PENDING`, `INSPECTION`,
+`DISPUTED`.
+**Non-blocking** (release it): `REJECTED`, `CANCELLED`, `EXPIRED`, `COMPLETED`.
+
+`PENDING` holds the slot so a renter isn't outbid while awaiting owner approval. A
+scheduled command expires `PENDING` after 24h and `PAYMENT_PENDING` after 1h.
+
+### 2. `motorcycle_availability` semantics
+
+Rows are **owner-declared blackout windows only** — bookings are never written here.
+`status` ∈ `BLOCKED`, `MAINTENANCE`. A motorcycle is available for a window when there
+is no blocking booking *and* no blackout row overlapping it. One source of truth per
+fact; no synchronisation to get wrong.
+
+### 3. Deposit ↔ damage reconciliation
+
+`security_deposits.deduction_amount` is a **stored snapshot**, written once at
+resolution: the sum of `final_cost` across that booking's `ACCEPTED` damage reports.
+`refund_amount = amount - deduction_amount`. `damage_reports` gains `final_cost`
+(admin/owner-agreed) alongside `estimated_cost` (reporter's claim).
+
+Stored, not computed, because the figure must not change if a report is edited later.
+A dispute that reverses a deduction writes a new `REFUND` payment row rather than
+mutating the deposit — the ledger is append-only.
+
+### 4. Status transition guards
+
+A PHP `enum BookingStatus` holds the transition map; `Booking::transitionTo()` is the
+only way status changes and rejects illegal moves. Every transition writes a
+`booking_status_history` row: `from_status`, `to_status`, `actor_id`, `reason`,
+`created_at`.
+
+### 5. Duration and pricing
+
+`bookings.rental_hours` (`INT`). Billing: under 24h and `hourly_rate` set → hourly;
+otherwise per 24h block, any partial block rounding **up** to a full day.
+
+Rates are **frozen at booking creation** — `bookings` stores `rate_type`,
+`rate_snapshot`, and the computed `rental_fee` and `security_deposit`. An owner editing
+their price must never alter a confirmed booking's total.
+
+### 6. Money
+
+`DECIMAL(10,2)` on every monetary column. Cast to `decimal:2` on models. Never `FLOAT`.
+
+### 7. Timezone
+
+`config/app.php` → `'timezone' => 'Asia/Manila'`. All `DATETIME` columns store Manila
+local time. Single-country platform, so UTC conversion buys nothing and introduces
+off-by-8 bugs in the availability calendar. Documented so it is a decision, not an
+accident.
+
+### 8. Damage photos
+
+A proper `damage_report_photos` table (`id`, `damage_report_id`, `photo_path`,
+`caption`, `created_at`), not a JSON column — photos must be referenceable as dispute
+evidence.
+
+### 9. Verification granularity
+
+`user_verifications.verification_type` ∈ `IDENTITY`, `DRIVERS_LICENSE`.
+
+- **Renter eligible to book:** `users.status = ACTIVE` and a `VERIFIED` `IDENTITY` and a
+  `VERIFIED` `DRIVERS_LICENSE`.
+- **Owner eligible to list:** `users.status = ACTIVE` and a `VERIFIED` `IDENTITY`.
+- **Listing bookable:** `status = ACTIVE` and `verification_status = VERIFIED`, which
+  requires `VERIFIED` OR and CR documents.
+
+### 10. Dual roles
+
+Keep the single `users.role` column — no pivot table. `OWNER` is a superset of `RENTER`:
+an owner can rent, a renter who completes owner verification is promoted to `OWNER`.
+Authorization checks **capability, not equality**:
+
+```php
+public function canRent(): bool  { return in_array($this->role, ['RENTER', 'OWNER']); }
+public function canList(): bool  { return $this->role === 'OWNER'; }
+public function isAdmin(): bool  { return $this->role === 'ADMIN'; }
+```
+
+Policies call these, never `$user->role === 'RENTER'`. If true many-to-many roles are
+ever needed, only these three methods change.
+
+---
+
+## D-002 — Frontend: Blade + Tailwind + Alpine.js instead of React
+
+**Status:** Proposed, pending confirmation (2026-08-16) · **Amends:** D-001
+
+The developer knows PHP, SQL, and HTML/CSS but has never written JavaScript. React would
+require learning JS syntax, ES modules, JSX, components, props, state, hooks, and the
+npm/Vite toolchain *before* the first page renders — roughly 3–4 weeks of a 16-week
+schedule, spent on the layer they are least able to defend at a panel.
+
+**Blade** is HTML with PHP embedded — directly buildable with existing knowledge.
+**Tailwind** stays (it is CSS classes). **Alpine.js** covers the few genuinely
+interactive pieces — availability calendar, live search filters, image gallery — in HTML
+attributes, learnable in an afternoon.
+
+Nothing technically substantial is lost. Blueprint §18 lists the parts that make this
+project defensible — overlap prevention, role-based authorization, verification,
+transaction lifecycle, rental lifecycle, damage handling, disputes. All of them are
+backend work, identical under either choice.
+
+**Blocking check:** if the approved capstone proposal or title defense document names
+React specifically, confirm with the adviser before adopting this. Until then, weeks 1–4
+(planning, ERD, database, Laravel foundation, auth) are identical under both options, so
+work proceeds without the answer.
+
+---
+
+## D-001 — Stack: Laravel + Inertia + React, not a separate API + SPA
+
+**Status:** Decided (2026-08-16) · **Supersedes:** Blueprint §5 / §13
+
+The blueprint specifies a Laravel REST API with a standalone React SPA consuming it.
+For a solo capstone this is the wrong trade. Use **Laravel + Inertia.js + React +
+Tailwind** as one integrated application instead.
+
+**Why:**
+
+- A separate SPA means building and maintaining two auth systems (Sanctum tokens or
+  cookie/CORS setup), two routers, two deploy targets, and a hand-written API client for
+  every one of the ~35 build-order items. That is weeks of plumbing that earns no marks.
+- Inertia keeps React components and Tailwind exactly as the blueprint intends — the
+  frontend still *is* React. What disappears is the HTTP layer between controller and
+  component: controllers return `Inertia::render('Bookings/Show', [...])` and the React
+  page receives typed props. No `fetch`, no loading states for page data, no token refresh.
+- Laravel's session auth, CSRF protection, validation error bag, and authorization
+  policies work out of the box. Blueprint §14 (object-level authorization, CSRF) is then
+  mostly configuration rather than custom middleware.
+- It deploys as a single app under XAMPP's `htdocs`, matching the existing local setup.
+
+**Cost of this choice:** no ready-made public API for a future mobile app (Blueprint §6
+lists mobile as *Future*). If mobile ships later, add a versioned `/api/v1` layer over
+the same service classes then — the business logic lives in services, not controllers,
+specifically so this stays cheap.
+
+**Consequence for §13:** routes become Inertia page routes plus a small number of true
+JSON endpoints for genuinely async interactions — availability calendar lookups, search
+filtering, and notification polling.
+
+---
+
+## Open questions to settle during ERD design — CLOSED by D-003
+
+> **All ten are answered in D-003 above.** Kept here as the record of what was asked and
+> why it mattered; do not re-open these during implementation.
+
+1. **Overlap prevention (Rule 1).** A `WHERE NOT (end <= :start OR start >= :end)` check
+   in application code is racy — two simultaneous requests both pass, both insert. Decide
+   the mechanism: a transaction with `SELECT ... FOR UPDATE` on the motorcycle row, a
+   generated-column unique constraint, or an explicit lock table. Also define which
+   booking statuses count as blocking (`PENDING` holds the slot, or only `CONFIRMED`?),
+   and whether an unpaid booking expires automatically.
+
+2. **`motorcycle_availability` semantics.** Is a row an *available* window, a *blocked*
+   window, or both via `status`? Blueprint §7.6 lists a `status` column but never defines
+   its values, and the answer changes every availability query. Also: do confirmed
+   bookings write rows into this table, or is availability derived by joining bookings?
+
+3. **Deposit ↔ damage reconciliation.** `security_deposits.deduction_amount` is a single
+   number, but a booking can have several `damage_reports` each with an
+   `estimated_cost`. Define whether deduction is the accepted-reports sum (computed) or
+   an admin-entered figure (stored), and what happens when a report is later disputed.
+
+4. **Status transition guards.** §8 draws the lifecycle but nothing enforces it. Decide
+   where legal transitions live (a state machine on the Booking model) and confirm every
+   transition writes a `booking_status_history` row with actor and reason.
+
+5. **Duration and pricing.** `bookings.rental_duration` — hours or days? Both rates
+   exist on `motorcycles`. Define the rule that picks between them, how partial days
+   round, and whether `rental_fee` is frozen at booking time (it must be — an owner
+   editing their rate cannot retroactively change a confirmed booking's price).
+
+6. **Money type.** Never `FLOAT`. Use `DECIMAL(10,2)`, or integer centavos, consistently
+   across `bookings`, `payments`, `security_deposits`, and `damage_reports`.
+
+7. **Timezone.** Store UTC and render in `Asia/Manila`, or store local throughout?
+   Booking windows and overlap comparisons both depend on this being consistent.
+
+8. **`damage_reports.photos`.** Listed as a single column, but §7 also defines
+   `inspection_photos`. Make damage photos a proper related table rather than a JSON blob
+   so they can be referenced as dispute evidence.
+
+9. **Verification granularity.** A renter needs a license; an owner needs an ID plus per-
+   motorcycle OR/CR. Confirm `user_verifications.verification_type` covers this, and
+   define what "renter is eligible" (Rule 3) checks exactly.
+
+10. **Dual roles.** `users.role` is singular, but a real user may both own and rent. Decide
+    now: a single role, or a pivot table. Retrofitting this later touches every policy.
