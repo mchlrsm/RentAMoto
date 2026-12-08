@@ -113,7 +113,8 @@ $flashes = take_flashes();
             <?php if (!$threads): ?>
                 <p class="empty">No conversations yet. Open a motorcycle and choose “Message owner” to start one.</p>
             <?php else: ?>
-                <ul class="booking-list panel">
+                <div class="panel">
+                <ul class="booking-list">
                     <?php foreach ($threads as $t): ?>
                         <?php $mine = (int) $t['owner_id'] === $userId; ?>
                         <li>
@@ -127,6 +128,7 @@ $flashes = take_flashes();
                         </li>
                     <?php endforeach; ?>
                 </ul>
+                </div>
             <?php endif; ?>
         <?php endif; ?>
     </main>

@@ -140,4 +140,22 @@
             bus.emit('wallet:amount-picked', { amount: Number(chip.dataset.amount) });
         }
     });
+
+    // Show / Hide on a password field publishes password:toggle-requested; the handler flips the field.
+    document.addEventListener('click', (click) => {
+        const button = click.target.closest('.password-toggle');
+        const input = button && button.closest('.password-wrap')?.querySelector('input');
+        if (input) {
+            bus.emit('password:toggle-requested', { button, input });
+        }
+    });
+
+    bus.on('password:toggle-requested', ({ button, input }) => {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        button.textContent = show ? 'Hide' : 'Show';
+        button.setAttribute('aria-pressed', String(show));
+        button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        input.focus();
+    });
 })();

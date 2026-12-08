@@ -103,5 +103,7 @@ if (is_post()) {
             </p>
         </section>
     </main>
+
+    <script src="<?php echo e(asset('assets/events.js')); ?>" defer></script>
 </body>
 </html>
