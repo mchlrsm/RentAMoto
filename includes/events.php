@@ -1,70 +1,32 @@
 <?php
+// Server-side publish/subscribe. Code that *does* something publishes an event; separate subscribers
+// react to it. save_rental() never touches wallets or availability itself — it publishes
+// `rental:confirmed` and the subscribers registered in simple_app.php do the rest, inside the
+// caller's database transaction, so one failing subscriber rolls the whole thing back.
+
+/** @return array<string, list<callable>> */
+function &event_handlers(): array
+{
+    static $handlers = [];
+
+    return $handlers;
+}
+
+function subscribe(string $event, callable $handler): void
+{
+    $handlers = &event_handlers();
+    $handlers[$event][] = $handler;
+}
+
 /**
- * Server-side notification center — the PHP half of the event model.
- *
- * Business code publishes a domain event and never touches notifications, audit
- * rows, or emails directly:
- *
- *     emit('booking.approved', ['booking' => $booking, 'actor_id' => $user['id']]);
- *
- * Subscribers registered below react to it. Adding a reaction means adding a
- * subscriber, not editing the booking code — the same loose coupling the browser
- * side gets from RAM.subscribe().
+ * Publish an event. Subscribers of that event run in registration order, then any `*` subscribers
+ * (the audit log). The first exception stops the chain.
  */
-
-/** Register a subscriber. Wildcard `*` receives every event. */
-function on_event(string $eventName, callable $subscriber): void
+function publish(string $event, array $payload = []): void
 {
-    global $EVENT_SUBSCRIBERS;
+    $handlers = event_handlers();
 
-    $EVENT_SUBSCRIBERS[$eventName][] = $subscriber;
-}
-
-/** Publish a domain event to every subscriber. Never lets a subscriber break the request. */
-function emit(string $eventName, array $payload = []): void
-{
-    global $EVENT_SUBSCRIBERS;
-
-    $payload['event'] = $eventName;
-    $payload['at']  ??= date('Y-m-d H:i:s');
-
-    foreach (array_merge($EVENT_SUBSCRIBERS[$eventName] ?? [], $EVENT_SUBSCRIBERS['*'] ?? []) as $subscriber) {
-        try {
-            $subscriber($payload, $eventName);
-        } catch (Throwable $e) {
-            error_log("event subscriber for \"$eventName\" failed: " . $e->getMessage());
-        }
+    foreach (array_merge($handlers[$event] ?? [], $handlers['*'] ?? []) as $handler) {
+        $handler($payload, $event);
     }
 }
-
-$EVENT_SUBSCRIBERS = [];
-
-// ---------------------------------------------------------------- default subscribers
-
-// Every domain event leaves an audit trail (Blueprint module 19).
-on_event('*', static function (array $payload, string $eventName): void {
-    write_audit(
-        $eventName,
-        $payload['target_type'] ?? null,
-        isset($payload['target_id']) ? (int) $payload['target_id'] : null,
-        $payload['description'] ?? null,
-        isset($payload['actor_id']) ? (int) $payload['actor_id'] : null
-    );
-});
-
-// Events carrying a `notify` block become in-app notifications (Blueprint module 16).
-on_event('*', static function (array $payload): void {
-    if (empty($payload['notify'])) {
-        return;
-    }
-
-    foreach ($payload['notify'] as $notification) {
-        notify(
-            (int) $notification['user_id'],
-            $payload['event'],
-            $notification['title'],
-            $notification['body'] ?? null,
-            $notification['link'] ?? null
-        );
-    }
-});

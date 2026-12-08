@@ -1,4 +1,8 @@
 .DS_Store
 uploads/*/*
 !uploads/*/.gitkeep
+!uploads/*/.htaccess
 includes/config.local.php
+
+# Old experiments, kept locally only (large, includes a Python virtualenv).
+archive/

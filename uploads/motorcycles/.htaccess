@@ -1,0 +1,4 @@
+# Uploaded photos are data, never code.
+php_flag engine off
+RemoveHandler .php .phtml
+Options -Indexes

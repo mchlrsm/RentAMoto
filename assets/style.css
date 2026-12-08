@@ -325,6 +325,12 @@ select:focus-visible {
     color: var(--ink);
 }
 
+.price-readout {
+    margin: var(--s3) 0 0;
+    font-weight: 700;
+    color: var(--ink);
+}
+
 .field-error {
     min-height: 1em;
     font-size: 0.8rem;
@@ -460,6 +466,65 @@ select:focus-visible {
 .alert-success { background: var(--good-tint); border-color: #cfe6e0; color: #0b5d4f; }
 .alert-warning { background: var(--warn-tint); border-color: #f0dcb4; color: #8a5a12; }
 .alert-error   { background: var(--bad-tint);  border-color: #f0cfcd; color: #93261f; }
+
+.rental-modal[hidden] {
+    display: none;
+}
+
+.rental-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: var(--s4);
+}
+
+.rental-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(31, 29, 27, 0.45);
+}
+
+.rental-modal-card {
+    position: relative;
+    width: min(100%, 30rem);
+    max-width: 30rem;
+    padding: var(--s6);
+    background: var(--page);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-3);
+    animation: rise 0.25s var(--ease) both;
+}
+
+.rental-modal-card h2 {
+    margin-bottom: var(--s4);
+}
+
+.rental-modal-card p {
+    margin: var(--s2) 0;
+}
+
+.modal-kicker {
+    color: var(--good);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.rental-modal-close {
+    position: absolute;
+    top: var(--s3);
+    right: var(--s3);
+    width: 2rem;
+    height: 2rem;
+    color: var(--ink-2);
+    background: transparent;
+    border: 0;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
 
 .alert a {
     color: inherit;
@@ -729,6 +794,17 @@ select:focus-visible {
     font-weight: 500;
     letter-spacing: 0.02em;
     color: var(--ink-4);
+}
+
+.bike-icon {
+    width: 40%;
+    max-width: 8rem;
+    height: auto;
+    color: var(--ink-4);
+}
+
+.gallery-main .bike-icon {
+    max-width: 12rem;
 }
 
 .bike-type {
@@ -1757,4 +1833,1722 @@ textarea:focus {
     border: 1px dashed var(--line-2);
     cursor: not-allowed;
     pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- 16. wallet, payment, chat */
+
+.wallet-chip {
+    display: inline-block;
+    margin-left: var(--s1);
+    padding: 1px var(--s3);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--good);
+    background: var(--good-tint);
+    border-radius: var(--r-pill);
+    font-variant-numeric: tabular-nums;
+}
+
+.switch-form {
+    margin: 0;
+}
+
+.wallet-amount {
+    margin: var(--s1) 0;
+    font-family: var(--display);
+    font-size: 2.6rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+.amount-in  { color: var(--good); }
+.amount-out { color: var(--ink); }
+
+.chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    margin: var(--s3) 0 var(--s4);
+}
+
+.pay-methods {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    margin: var(--s4) 0;
+    padding: 0;
+    border: none;
+}
+
+.pay-methods legend {
+    margin-bottom: var(--s2);
+    padding: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-2);
+}
+
+.pay-option {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    padding: var(--s3) var(--s4);
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: var(--page);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-md);
+}
+
+.pay-option small {
+    display: block;
+    font-weight: 400;
+    color: var(--ink-3);
+}
+
+.pay-option.is-selected {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(31, 29, 27, 0.06);
+}
+
+.pay-option.is-disabled {
+    color: var(--ink-4);
+    background: var(--tint);
+    border-style: dashed;
+    cursor: not-allowed;
+}
+
+.pay-option.is-disabled small {
+    color: var(--ink-4);
+}
+
+.chat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    max-width: 42rem;
+}
+
+.chat-log {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    min-height: 16rem;
+    max-height: 28rem;
+    margin: 0;
+    padding: var(--s4);
+    list-style: none;
+    overflow-y: auto;
+    background: var(--tint);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+}
+
+.msg {
+    align-self: flex-start;
+    max-width: 78%;
+    padding: var(--s2) var(--s4);
+    background: var(--page);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg) var(--r-lg) var(--r-lg) var(--s1);
+}
+
+.msg.mine {
+    align-self: flex-end;
+    color: var(--page);
+    background: var(--ink);
+    border-color: var(--ink);
+    border-radius: var(--r-lg) var(--r-lg) var(--s1) var(--r-lg);
+}
+
+.msg p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.msg small {
+    font-size: 0.7rem;
+    opacity: 0.65;
+}
+
+.chat-form {
+    display: flex;
+    gap: var(--s2);
+}
+
+.chat-form input {
+    flex: 1;
+    padding: var(--s3) var(--s4);
+    font-family: var(--body);
+    font-size: 0.95rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-pill);
+}
+
+.thread-link {
+    flex: 1;
+    text-decoration: none;
+}
+
+/* Plain panel forms (not .login-form): same field look. */
+.panel form input:not([type="hidden"]):not([type="radio"]):not([type="file"]) {
+    width: 100%;
+    padding: var(--s3) var(--s4);
+    font-family: var(--body);
+    font-size: 0.95rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-sm);
+}
+
+.panel form .field-group,
+.panel form .field-row {
+    margin-bottom: var(--s4);
+}
+
+/* ---------------------------------------------------------------- 3. rental lifecycle additions */
+
+.status-chip.status-booked    { background: var(--warn-tint); color: var(--warn); }
+.status-chip.status-inactive,
+.status-chip.status-cancelled { background: var(--tint-2);   color: var(--ink-3); }
+
+.inline-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.bike-owner .inline-form { margin-left: auto; }
+
+.booking-list li .inline-form { margin-left: var(--s3); }
+
+/* ---------------------------------------------------------------- 4. dashboards (owner + admin) */
+
+.dash-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s5);
+    margin-bottom: var(--s6);
+}
+
+.dash-head h1 {
+    font-size: clamp(1.7rem, 3.4vw, 2.3rem);
+}
+
+.dash-head .muted {
+    margin-top: var(--s2);
+}
+
+.dash-eyebrow {
+    margin: 0 0 var(--s2);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--s4);
+    margin-bottom: var(--s6);
+}
+
+.stat {
+    padding: var(--s4) var(--s5);
+    background: var(--tint);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    animation: rise 0.4s var(--ease) both;
+}
+
+.stat:nth-child(2) { animation-delay: 0.04s; }
+.stat:nth-child(3) { animation-delay: 0.08s; }
+.stat:nth-child(4) { animation-delay: 0.12s; }
+
+.stat.is-accent {
+    background: var(--accent-tint);
+    border-color: var(--accent-line);
+}
+
+.stat p {
+    margin: 0;
+}
+
+.stat-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+}
+
+.stat-value {
+    margin-top: var(--s1) !important;
+    font-family: var(--display);
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat.is-accent .stat-value {
+    color: var(--accent-hover);
+}
+
+.stat-sub {
+    margin-top: var(--s1) !important;
+    font-size: 0.8rem;
+    color: var(--ink-3);
+}
+
+.panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s3);
+    margin-bottom: var(--s4);
+}
+
+.panel-head h2 {
+    margin: 0;
+}
+
+.dash-split {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+}
+
+.sticky-aside {
+    position: sticky;
+    top: var(--s5);
+}
+
+.sticky-aside h2 {
+    margin-bottom: var(--s1);
+}
+
+.sticky-aside form {
+    margin-top: var(--s4);
+}
+
+.sticky-aside .field-row {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s3);
+}
+
+.button.wide {
+    width: 100%;
+}
+
+.button.compact.danger {
+    color: var(--bad);
+    border-color: #f0cfcd;
+}
+
+.button.compact.danger:hover {
+    background: var(--bad-tint);
+}
+
+/* --- owner: motorcycle cards ------------------------------------------- */
+
+.dash-bikes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: var(--s4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dash-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--page);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    transition: box-shadow 0.2s var(--ease), transform 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.dash-card:hover {
+    border-color: var(--line-2);
+    box-shadow: var(--shadow-2);
+    transform: translateY(-2px);
+}
+
+.dash-card .bike-shot {
+    aspect-ratio: 16 / 10;
+    border-radius: 0;
+}
+
+.chip-float {
+    position: absolute;
+    top: var(--s3);
+    left: var(--s3);
+    padding: 4px var(--s3);
+    background: rgba(255, 255, 255, 0.95) !important;
+    box-shadow: var(--shadow-1);
+}
+
+.chip-float.status-active { color: var(--good) !important; }
+.chip-float.status-booked { color: var(--warn) !important; }
+.chip-float.status-inactive { color: var(--ink-3) !important; }
+
+.dash-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    padding: var(--s4);
+}
+
+.dash-card-body h3 {
+    font-family: var(--body);
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.dash-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s3);
+    margin-top: var(--s3);
+    padding-top: var(--s3);
+    border-top: 1px solid var(--line);
+}
+
+.dash-card-foot .bike-rate {
+    margin: 0;
+}
+
+/* --- owner: rentals ----------------------------------------------------- */
+
+.rental-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.rental-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--s4);
+    padding: var(--s3) 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.rental-row:last-child {
+    border-bottom: none;
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent-hover);
+    background: var(--accent-tint);
+    border: 1px solid var(--accent-line);
+    border-radius: 50%;
+}
+
+.rental-main strong {
+    display: block;
+    font-size: 0.95rem;
+}
+
+.rental-main small {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--ink-3);
+}
+
+.rental-total {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.rental-action {
+    grid-column: 2 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--s3);
+}
+
+.rental-action small,
+.rental-action .button {
+    white-space: nowrap;
+}
+
+.photo-preview {
+    margin-top: var(--s3);
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--tint-2);
+    border-radius: var(--r-md);
+}
+
+.photo-preview[hidden] {
+    display: none;
+}
+
+.photo-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* --- admin: table and event feed ---------------------------------------- */
+
+.table-wrap {
+    overflow-x: auto;
+    margin: 0 calc(var(--s2) * -1);
+    padding: 0 var(--s2);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+.data-table th {
+    padding: var(--s2) var(--s3);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+}
+
+.data-table td {
+    padding: var(--s3);
+    vertical-align: middle;
+    border-bottom: 1px solid var(--line);
+}
+
+.data-table tbody tr {
+    transition: background-color 0.16s var(--ease);
+}
+
+.data-table tbody tr:hover {
+    background: var(--tint);
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.data-table .actions-col {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.data-table .actions-col .inline-form + .inline-form,
+.data-table .actions-col .inline-form + small {
+    margin-left: var(--s2);
+}
+
+.cell-bike {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+}
+
+.cell-bike strong {
+    display: block;
+}
+
+.cell-bike small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--ink-3);
+}
+
+.thumb {
+    flex: none;
+    width: 3.6rem;
+    height: 2.7rem;
+    object-fit: cover;
+    background: var(--tint-2);
+    border-radius: var(--r-sm);
+}
+
+.event-feed {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.event-feed li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s3);
+    padding: var(--s3) 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.86rem;
+}
+
+.event-feed li:last-child {
+    border-bottom: none;
+}
+
+.event-name {
+    padding: 3px var(--s3);
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--tint-2);
+    border-radius: var(--r-pill);
+    white-space: nowrap;
+}
+
+.event-name.ev-rental { color: var(--accent-hover); background: var(--accent-tint); }
+.event-name.ev-wallet { color: var(--good); background: var(--good-tint); }
+
+.event-detail {
+    color: var(--ink-2);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.event-feed small {
+    color: var(--ink-3);
+    white-space: nowrap;
+}
+
+@media (max-width: 62rem) {
+    .dash-split {
+        grid-template-columns: 1fr;
+    }
+
+    .sticky-aside {
+        position: static;
+    }
+}
+
+@media (max-width: 40rem) {
+    .dash-head {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .rental-row {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .rental-row .status-chip,
+    .rental-row .rental-action {
+        grid-column: 2 / -1;
+        justify-self: start;
+    }
+}
+
+/* Dropdowns outside the login form (e.g. the admin "Owner" picker) match the text inputs. */
+.field-group select {
+    width: 100%;
+    padding: var(--s3) var(--s4);
+    padding-right: var(--s7);
+    font-family: var(--body);
+    font-size: 0.95rem;
+    color: var(--ink);
+    background-color: var(--page);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-sm);
+    appearance: none;
+    cursor: pointer;
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--ink-2) 50%),
+        linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 54%, calc(100% - 14px) 54%;
+    background-size: 6px 6px;
+    background-repeat: no-repeat;
+}
+
+.field-group select:focus {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(31, 29, 27, 0.08);
+}
+
+/* Phones: the top bar wraps instead of pushing the page wider than the screen. */
+@media (max-width: 40rem) {
+    .public-bar {
+        flex-wrap: wrap;
+        gap: var(--s2) var(--s4);
+        padding: var(--s3) var(--s4);
+    }
+
+    .public-nav {
+        flex-wrap: wrap;
+        gap: var(--s1);
+    }
+
+    .public-link {
+        padding: var(--s1) var(--s2);
+        font-size: 0.86rem;
+    }
+
+    .public-main {
+        padding: var(--s5) var(--s4) var(--s7);
+    }
+}
+
+/* ---------------------------------------------------------------- 15. dashboard polish */
+
+/* A warm backdrop so the white panels read as cards instead of floating on white. */
+.dash-body {
+    background: var(--tint);
+}
+
+.dash-body .public-bar {
+    background: rgba(255, 255, 255, 0.92);
+}
+
+/* The welcome row becomes a soft banner. */
+.dash-body .dash-head {
+    position: relative;
+    overflow: hidden;
+    align-items: center;
+    padding: var(--s6) var(--s6);
+    background: linear-gradient(110deg, var(--page) 0%, var(--page) 45%, var(--accent-tint) 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+}
+
+.dash-body .dash-head::after {
+    content: "";
+    position: absolute;
+    right: -3rem;
+    top: -4rem;
+    width: 15rem;
+    height: 15rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, rgba(217, 84, 26, 0.16), rgba(217, 84, 26, 0) 70%);
+    pointer-events: none;
+}
+
+.dash-body .dash-head > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Stat cards: white, with an icon tile in the corner. */
+.dash-body .stat {
+    position: relative;
+    background: var(--page);
+    box-shadow: 0 1px 2px rgba(31, 29, 27, 0.04);
+    transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+.dash-body .stat:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(31, 29, 27, 0.07);
+}
+
+.dash-body .stat.is-accent {
+    background: linear-gradient(160deg, var(--accent-tint), var(--page) 130%);
+}
+
+.stat-icon {
+    position: absolute;
+    top: var(--s4);
+    right: var(--s4);
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: var(--r-md);
+    background: var(--tint-2);
+    color: var(--ink-2);
+}
+
+.stat.is-accent .stat-icon {
+    background: var(--accent);
+    color: #fff;
+}
+
+.dash-body .panel {
+    box-shadow: 0 1px 2px rgba(31, 29, 27, 0.04);
+}
+
+/* Friendly empty states instead of one grey sentence. */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s2);
+    padding: var(--s6) var(--s4);
+    text-align: center;
+    border: 1px dashed var(--line-2);
+    border-radius: var(--r-lg);
+    background: var(--tint);
+}
+
+.empty-state h3 {
+    margin: var(--s2) 0 0;
+    font-size: 1.05rem;
+}
+
+.empty-state p {
+    max-width: 26rem;
+    margin: 0 0 var(--s3);
+    font-size: 0.9rem;
+    color: var(--ink-3);
+}
+
+.empty-icon {
+    display: grid;
+    place-items: center;
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 50%;
+    background: var(--accent-tint);
+    color: var(--accent);
+}
+
+.empty-icon svg {
+    width: 26px;
+    height: 26px;
+}
+
+@media (max-width: 40rem) {
+    .dash-body .dash-head {
+        padding: var(--s5) var(--s4);
+    }
+}
+
+/* Single-column pages that used to share a row with the (now hidden) event panels. */
+.add-panel {
+    max-width: 36rem;
+}
+
+.result-wrap {
+    max-width: 44rem;
+    margin: 0 auto;
+}
+
+.terms-list {
+    margin: 0;
+    padding-left: var(--s5);
+    font-size: 0.92rem;
+    color: var(--ink-2);
+}
+
+.terms-list li + li {
+    margin-top: var(--s2);
+}
+
+/* Chat inside a rental: shorter, and as wide as its panel. */
+.panel .chat {
+    max-width: none;
+}
+
+.panel .chat-log {
+    min-height: 9rem;
+    max-height: 22rem;
+}
+
+/* Booked for a future pickup: held, but not out yet. */
+.status-chip.status-reserved { background: var(--accent-tint); color: var(--accent-hover); }
+
+.dash-card-note {
+    margin: var(--s1) 0 0;
+    font-size: 0.78rem;
+    color: var(--accent-hover);
+}
+
+/* Dates already paid for on a motorcycle's booking page. */
+.booked-dates {
+    margin-bottom: var(--s4);
+    padding: var(--s3) var(--s4);
+    background: var(--warn-tint);
+    border: 1px solid #f0d9ad;
+    border-radius: var(--r-md);
+    font-size: 0.85rem;
+    color: var(--ink-2);
+}
+
+.booked-dates p {
+    margin: 0 0 var(--s2);
+}
+
+.booked-dates ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.booked-dates li {
+    padding: 0.15rem 0.6rem;
+    background: var(--page);
+    border: 1px solid #f0d9ad;
+    border-radius: var(--r-pill);
+    font-weight: 600;
+    color: var(--warn);
+}
+
+/* ---------------------------------------------------------------- 17. my rentals */
+
+.trip-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* One grid per row, same column widths on every row, so prices, chips and buttons line up. */
+.trip-row {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr) 7rem 6.5rem 18rem;
+    align-items: center;
+    gap: var(--s4);
+    padding: var(--s4) 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.trip-row:first-child {
+    padding-top: 0;
+}
+
+.trip-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.trip-photo {
+    display: block;
+    width: 5.5rem;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--r-md);
+    background: var(--tint-2);
+}
+
+.trip-photo img,
+.trip-photo .thumb-empty {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.trip-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.trip-title {
+    font-family: var(--display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.trip-title:hover {
+    color: var(--accent-hover);
+}
+
+.trip-main small {
+    font-size: 0.8rem;
+    color: var(--ink-3);
+}
+
+.trip-total {
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.trip-status {
+    text-align: center;
+}
+
+.trip-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--s2);
+}
+
+.trip-actions .button,
+.trip-actions small {
+    white-space: nowrap;
+}
+
+.trip-actions .inline-form {
+    margin: 0;
+}
+
+@media (max-width: 70rem) {
+    .trip-row {
+        grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+        row-gap: var(--s2);
+    }
+
+    .trip-total {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .trip-status {
+        grid-column: 2;
+        text-align: left;
+    }
+
+    .trip-actions {
+        grid-column: 2 / -1;
+        justify-content: flex-start;
+    }
+}
+
+/* The two-sided return on a rental page. */
+.return-steps {
+    display: grid;
+    gap: var(--s3);
+    margin: var(--s4) 0;
+    padding: 0;
+    list-style: none;
+}
+
+.return-steps li {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    font-size: 0.92rem;
+    color: var(--ink-3);
+}
+
+.return-steps li.is-done {
+    color: var(--ink);
+}
+
+.step-dot {
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    border: 2px solid var(--line-2);
+    border-radius: 50%;
+}
+
+.return-steps li.is-done .step-dot {
+    border-color: var(--good);
+    background: var(--good) radial-gradient(circle at 50% 50%, #fff 28%, transparent 30%);
+}
+
+.return-action {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+}
+
+/* ---------------------------------------------------------------- 18. Rausch skin
+   Airbnb-style red on white, plus a few small flourishes: a gradient call to
+   action, a wheel for a logo, a road that someone is riding along, cards that
+   lift. Colours and shapes only — no class the JavaScript uses is touched. */
+
+:root {
+    --ink: #222222;
+    --ink-2: #484848;
+    --ink-3: #717171;
+    --ink-4: #b0b0b0;
+
+    --tint: #f7f7f7;
+    --tint-2: #ebebeb;
+    --line: #ebebeb;
+    --line-2: #dddddd;
+
+    --accent: #ff385c;
+    --accent-hover: #e00b41;
+    --accent-deep: #d70466;
+    --accent-tint: #fff1f3;
+    --accent-line: #ffc9d3;
+    --accent-grad: linear-gradient(100deg, #ff385c 0%, #e61e4d 55%, #d70466 100%);
+    --accent-glow: 0 8px 22px rgba(255, 56, 92, 0.32);
+
+    --bad: #c13515;
+    --bad-tint: #fff0ec;
+
+    --display: 'Avenir Next', 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --body: 'Avenir Next', 'Nunito Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+    --r-sm: 10px;
+    --r-md: 14px;
+    --r-lg: 20px;
+    --r-xl: 28px;
+
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.06);
+    --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.06), 0 14px 30px rgba(0, 0, 0, 0.1);
+    --shadow-3: 0 6px 16px rgba(0, 0, 0, 0.08), 0 26px 52px rgba(0, 0, 0, 0.14);
+}
+
+::selection {
+    background: var(--accent-tint);
+    color: var(--accent-hover);
+}
+
+h1, h2, h3 {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+/* --- buttons: the gradient is the one loud thing on any page ------------- */
+
+.button,
+.quick-actions button,
+.login-form > button,
+.hero-search button {
+    background: var(--accent-grad);
+    background-size: 140% 100%;
+    background-position: 0 0;
+    border-radius: var(--r-md);
+    font-weight: 700;
+    transition: background-position 0.3s var(--ease), transform 0.18s var(--spring),
+                box-shadow 0.2s var(--ease);
+}
+
+.button:hover,
+.quick-actions button:hover,
+.login-form > button:hover:not(:disabled),
+.hero-search button:hover {
+    background: var(--accent-grad);
+    background-size: 140% 100%;
+    background-position: 100% 0;
+    box-shadow: var(--accent-glow);
+    transform: translateY(-2px);
+}
+
+.button:active,
+.login-form > button:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+    box-shadow: none;
+}
+
+.button.secondary,
+.quick-actions button.secondary {
+    background: var(--page);
+    border-color: var(--line-2);
+    color: var(--ink);
+}
+
+.button.secondary:hover,
+.quick-actions button.secondary:hover {
+    background: var(--page);
+    border-color: var(--accent);
+    color: var(--accent-hover);
+    box-shadow: none;
+}
+
+.login-form > button:disabled {
+    background: var(--tint-2);
+}
+
+/* Inputs glow rose when you're in them. */
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-tint);
+    outline: none;
+}
+
+input:focus-visible,
+select:focus-visible {
+    outline: none;
+}
+
+.link-button:hover,
+.helper-text a:hover {
+    color: var(--accent-hover);
+}
+
+/* --- top bar: a wheel for a logo ----------------------------------------- */
+
+.public-bar {
+    padding: var(--s3) var(--s7);
+    border-bottom-color: var(--line);
+}
+
+.public-brand,
+.card-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--accent);
+}
+
+.public-brand::before,
+.card-brand::before {
+    content: "";
+    flex: none;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='white' stroke-linecap='round'%3E%3Ccircle cx='16' cy='16' r='9.5' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2' fill='white' stroke='none'/%3E%3Cpath d='M16 6.5v6M16 19.5v6M6.5 16h6M19.5 16h6' stroke-width='1.6' opacity='.55'/%3E%3C/svg%3E") center / 100% no-repeat,
+        var(--accent-grad);
+    box-shadow: 0 4px 10px rgba(255, 56, 92, 0.35);
+    transition: transform 0.6s var(--spring);
+}
+
+.public-brand:hover::before,
+.card-brand:hover::before {
+    transform: rotate(180deg);
+}
+
+.card-brand {
+    font-size: 1.2rem;
+}
+
+.public-link {
+    font-weight: 600;
+    color: var(--ink-2);
+}
+
+.public-link:hover {
+    background: var(--tint);
+    color: var(--ink);
+}
+
+.wallet-chip {
+    background: var(--accent-tint);
+    color: var(--accent-hover);
+}
+
+/* --- home hero: a soft glow, a gradient word, a road with a rider -------- */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: var(--s7);
+    padding: var(--s7) var(--s7) calc(var(--s7) + 1.2rem);
+    background:
+        radial-gradient(26rem 18rem at 92% 10%, rgba(255, 56, 92, 0.16), transparent 70%),
+        radial-gradient(20rem 14rem at 62% 120%, rgba(215, 4, 102, 0.1), transparent 70%),
+        linear-gradient(180deg, #fff 0%, var(--accent-tint) 100%);
+    border: 1px solid var(--accent-line);
+    border-radius: var(--r-xl);
+}
+
+.hero > * {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-mark {
+    max-width: 16ch;
+    font-size: clamp(2.3rem, 5vw, 3.8rem);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+}
+
+.hero-hot {
+    background: var(--accent-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    white-space: nowrap;
+}
+
+.hero-copy {
+    color: var(--ink-2);
+}
+
+.hero-perks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hero-perks li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: var(--s2) var(--s4);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--accent-line);
+    border-radius: var(--r-pill);
+    box-shadow: 0 2px 8px rgba(255, 56, 92, 0.08);
+}
+
+.hero-perks li::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent-grad);
+}
+
+/* The road: a dashed line along the bottom, with a rider on it. */
+.hero::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1.1rem;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, var(--accent-line) 0 18px, transparent 18px 34px);
+    animation: road 1.4s linear infinite;
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    bottom: 0.72rem;
+    left: 0;
+    width: 2.4rem;
+    height: 2.4rem;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40' fill='none' stroke='%23ff385c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='13' cy='28' r='8'/%3E%3Ccircle cx='51' cy='28' r='8'/%3E%3Cpath d='M13 28l9-14h14l6 14M30 14l-3-7h-7M36 14l6-4h6'/%3E%3C/svg%3E") center / contain no-repeat;
+    animation: ride 14s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes road {
+    to { background-position: -34px 0; }
+}
+
+@keyframes ride {
+    from { left: -3rem; }
+    to   { left: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero::before,
+    .hero::after { animation: none; }
+}
+
+.section-head {
+    font-size: 1.6rem;
+}
+
+.section-count {
+    padding: 0.15rem var(--s3);
+    font-weight: 700;
+    color: var(--accent-hover);
+    background: var(--accent-tint);
+    border-radius: var(--r-pill);
+}
+
+/* Area chips: active one turns rose. */
+.area-chip:hover {
+    border-color: var(--accent);
+}
+
+.area-chip.is-active {
+    background: var(--accent-grad);
+    border-color: transparent;
+    box-shadow: var(--accent-glow);
+}
+
+/* --- listing cards: lift, glow and a hint of what's below ---------------- */
+
+.bike-grid {
+    gap: var(--s6) var(--s5);
+}
+
+.bike-card {
+    transition: transform 0.28s var(--spring);
+}
+
+.bike-card:hover {
+    transform: translateY(-6px);
+}
+
+.bike-shot {
+    border-radius: var(--r-xl);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    transition: box-shadow 0.28s var(--ease);
+}
+
+.bike-card:hover .bike-shot {
+    box-shadow: 0 18px 34px rgba(0, 0, 0, 0.16);
+}
+
+.bike-shot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(255, 56, 92, 0.22) 100%);
+    opacity: 0;
+    transition: opacity 0.28s var(--ease);
+    pointer-events: none;
+}
+
+.bike-card:hover .bike-shot::after {
+    opacity: 1;
+}
+
+.bike-type {
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.bike-body h3 {
+    font-weight: 700;
+}
+
+.bike-rate strong {
+    font-size: 1.1rem;
+    font-weight: 800;
+}
+
+.bike-rating {
+    color: var(--accent-hover);
+}
+
+/* --- panels, stats, banners: rounder, rosier ----------------------------- */
+
+.panel,
+.stat-card {
+    border-radius: var(--r-lg);
+}
+
+.panel {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-2);
+}
+
+.stat-card strong {
+    font-weight: 800;
+}
+
+/* The one dark card becomes the one red card. */
+.stat-card.primary {
+    background: var(--accent-grad);
+    border-color: transparent;
+    box-shadow: var(--accent-glow);
+}
+
+.stat-card.primary .stat-label {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.dash-body .dash-head::after {
+    background: radial-gradient(circle at 35% 35%, rgba(255, 56, 92, 0.2), rgba(255, 56, 92, 0) 70%);
+}
+
+.dash-body .dash-head {
+    border-color: var(--accent-line);
+}
+
+/* "List yours": a full red banner with a couple of circles for company. */
+.list-cta {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    background: var(--accent-grad);
+    box-shadow: var(--accent-glow);
+}
+
+.list-cta::before,
+.list-cta::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    pointer-events: none;
+}
+
+.list-cta::before {
+    width: 14rem;
+    height: 14rem;
+    right: 8rem;
+    top: -8rem;
+}
+
+.list-cta::after {
+    width: 9rem;
+    height: 9rem;
+    right: -2rem;
+    bottom: -4rem;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.list-cta > * {
+    position: relative;
+    z-index: 1;
+}
+
+.list-cta h2,
+.list-cta p {
+    color: #fff;
+}
+
+.list-cta p {
+    opacity: 0.92;
+}
+
+.list-cta .button {
+    color: var(--accent-hover);
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+
+.list-cta .button:hover {
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* --- sign in / sign up --------------------------------------------------- */
+
+.login-page {
+    background:
+        radial-gradient(46rem 30rem at 88% -10%, rgba(255, 56, 92, 0.2), transparent 62%),
+        radial-gradient(38rem 26rem at 0% 108%, rgba(215, 4, 102, 0.12), transparent 64%),
+        var(--tint);
+}
+
+.login-card {
+    position: relative;
+    overflow: hidden;
+    border-color: var(--accent-line);
+}
+
+.login-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 5px;
+    background: var(--accent-grad);
+}
+
+.brand h1 {
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+
+.footer-line a:hover {
+    color: var(--accent-hover);
+}
+
+/* Chosen payment method and chat bubbles pick up the brand colour. */
+.pay-option.is-selected {
+    border-color: var(--accent);
+    background: var(--accent-tint);
+    box-shadow: 0 0 0 3px rgba(255, 56, 92, 0.14);
+}
+
+.pay-option input[type="radio"] {
+    accent-color: var(--accent);
+}
+
+.msg.mine {
+    background: var(--accent-grad);
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(255, 56, 92, 0.22);
+}
+
+@media (max-width: 40rem) {
+    .hero {
+        padding: var(--s5) var(--s4) calc(var(--s5) + 1.4rem);
+        border-radius: var(--r-lg);
+    }
+
+    .hero-mark {
+        font-size: 2.1rem;
+    }
+
+    .hero-hot {
+        white-space: normal;
+    }
+
+    .public-bar {
+        padding: var(--s3) var(--s4);
+    }
+}
+
+@media (max-width: 40rem) {
+    .section-head { font-size: 1.3rem; }
+    .section-count { white-space: nowrap; }
+}
+
+/* --- top bar: where am I, and how do I get back to hosting --------------- */
+
+.public-link.is-current {
+    color: var(--accent-hover);
+    background: var(--accent-tint);
+}
+
+.public-user {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-3);
+}
+
+/* Renting | Hosting — one pill, the active side lit. */
+.mode-switch {
+    display: inline-flex;
+    padding: 3px;
+    background: var(--tint-2);
+    border-radius: var(--r-pill);
+}
+
+.mode-switch button {
+    padding: 0.35rem var(--s4);
+    font-family: var(--body);
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--ink-3);
+    background: transparent;
+    border: none;
+    border-radius: var(--r-pill);
+    cursor: pointer;
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.mode-switch button:hover:not(.is-on) {
+    color: var(--ink);
+}
+
+.mode-switch button.is-on {
+    color: #fff;
+    background: var(--accent-grad);
+    box-shadow: 0 3px 10px rgba(255, 56, 92, 0.3);
+    cursor: default;
+}
+
+/* Hosting mode is visible from anywhere: a red line under the bar. */
+.public-bar.is-hosting {
+    border-bottom: 3px solid var(--accent);
+}
+
+/* --- admin console: read-only oversight ---------------------------------- */
+
+.admin-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+    margin: 0 0 var(--s5);
+    padding: 4px;
+    width: fit-content;
+    max-width: 100%;
+    background: var(--page);
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.admin-tabs a {
+    padding: var(--s2) var(--s4);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink-3);
+    text-decoration: none;
+    border-radius: var(--r-pill);
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.admin-tabs a:hover:not(.is-on) {
+    color: var(--ink);
+    background: var(--tint);
+}
+
+.admin-tabs a.is-on {
+    color: #fff;
+    background: var(--accent-grad);
+    box-shadow: 0 3px 10px rgba(255, 56, 92, 0.3);
+}
+
+.admin-filter {
+    margin-bottom: var(--s4);
+}
+
+.data-table .nowrap,
+.nowrap {
+    white-space: nowrap;
+}
+
+.data-table td small {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--ink-3);
+}
+
+.data-table td small.muted:only-child {
+    display: inline;
+}
+
+.money {
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.money.is-in  { color: var(--good); }
+.money.is-out { color: var(--ink); }
+
+/* Return progress: two little ticks, lit when that side has confirmed. */
+.tick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-right: var(--s2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-4);
+}
+
+.tick::before {
+    content: "";
+    width: 0.65rem;
+    height: 0.65rem;
+    border: 2px solid var(--line-2);
+    border-radius: 50%;
+}
+
+.tick.is-done {
+    color: var(--good);
+}
+
+.tick.is-done::before {
+    background: var(--good);
+    border-color: var(--good);
+}
+
+.stat.is-alert .stat-value {
+    color: var(--bad);
 }

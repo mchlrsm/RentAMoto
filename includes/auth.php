@@ -1,5 +1,5 @@
 <?php
-// Authentication + authorization. Capability checks, never role equality (D-003 #10).
+// Authentication and the single admin permission used by the demo.
 
 function login_user(array $user): void
 {
@@ -9,6 +9,7 @@ function login_user(array $user): void
     $_SESSION['user_name']  = $user['name'];
     $_SESSION['user_email'] = $user['email'];
     $_SESSION['user_role']  = $user['role'];
+    $_SESSION['view']       = 'renter'; // owners switch to 'owner' via account.php
 }
 
 function logout_user(): void
@@ -39,7 +40,7 @@ function current_user(): ?array
 
     if ($user === null) {
         $user = fetch_one(
-            'SELECT id, name, email, phone, role, status, email_verified_at, created_at
+            'SELECT id, name, email, phone, role, status, created_at
              FROM users WHERE id = ?',
             [$_SESSION['user_id']]
         );
@@ -67,7 +68,7 @@ function require_login(): array
         redirect('login.php');
     }
 
-    if (in_array($user['status'], ['BANNED', 'SUSPENDED', 'DEACTIVATED'], true)) {
+    if ($user['status'] !== 'ACTIVE') {
         logout_user();
         session_start();
         flash('error', 'Your account is ' . strtolower($user['status']) . '. Contact the administrator.');
@@ -75,22 +76,6 @@ function require_login(): array
     }
 
     return $user;
-}
-
-// --- capabilities (D-003 #10) -------------------------------------------------
-
-function can_rent(?array $user = null): bool
-{
-    $user ??= current_user();
-
-    return $user !== null && in_array($user['role'], ['RENTER', 'OWNER'], true);
-}
-
-function can_list(?array $user = null): bool
-{
-    $user ??= current_user();
-
-    return $user !== null && $user['role'] === 'OWNER';
 }
 
 function is_admin(?array $user = null): bool
@@ -106,8 +91,7 @@ function require_role(string ...$roles): array
     $user = require_login();
 
     if (!in_array($user['role'], $roles, true)) {
-        http_response_code(403);
-        exit('<h1>403 — Forbidden</h1><p>You do not have access to this page.</p>');
+        forbidden('You do not have access to this page.');
     }
 
     return $user;
@@ -125,44 +109,48 @@ function require_owns(int ...$ownerIds): void
         return;
     }
 
-    http_response_code(403);
-    exit('<h1>403 — Forbidden</h1><p>This record does not belong to you.</p>');
+    forbidden('This record does not belong to you.');
 }
 
-/** Where a role lands after login. */
+/** A friendly 403 page (still a real 403 status) instead of two bare lines of text. */
+function forbidden(string $message): never
+{
+    http_response_code(403);
+    $home = e(url('index.php'));
+    $css = e(asset('assets/style.css'));
+    $icon = e(asset('assets/favicon.svg'));
+    $message = e($message);
+    exit(<<<HTML
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>No access — RentAMoto</title>
+    <link rel="icon" type="image/svg+xml" href="{$icon}">
+    <link rel="stylesheet" href="{$css}">
+</head>
+<body>
+    <main class="login-page">
+        <section class="login-card">
+            <a class="card-brand" href="{$home}">RentAMoto</a>
+            <div class="brand">
+                <h1>403 — No access</h1>
+                <p>{$message}</p>
+            </div>
+            <a class="button" href="{$home}">Back to the marketplace</a>
+        </section>
+    </main>
+</body>
+</html>
+HTML);
+}
+
 function home_for_role(string $role): string
 {
     return match ($role) {
-        'ADMIN' => 'admin/dashboard.php',
-        'OWNER' => 'owner/dashboard.php',
-        default => 'renter/dashboard.php',
+        'ADMIN' => 'admin/motorcycles.php',
+        default => 'index.php', // owners land in renter view and can switch
     };
 }
 
-// --- eligibility (D-003 #9) ---------------------------------------------------
-
-function has_verification(int $userId, string $type): bool
-{
-    return (bool) fetch_value(
-        'SELECT 1 FROM user_verifications WHERE user_id = ? AND verification_type = ? AND status = ?',
-        [$userId, $type, 'VERIFIED'],
-        false
-    );
-}
-
-/** ACTIVE + verified IDENTITY + verified DRIVERS_LICENSE. */
-function renter_is_eligible(array $user): bool
-{
-    return $user['status'] === 'ACTIVE'
-        && can_rent($user)
-        && has_verification((int) $user['id'], 'IDENTITY')
-        && has_verification((int) $user['id'], 'DRIVERS_LICENSE');
-}
-
-/** ACTIVE + verified IDENTITY. */
-function owner_is_eligible(array $user): bool
-{
-    return $user['status'] === 'ACTIVE'
-        && can_list($user)
-        && has_verification((int) $user['id'], 'IDENTITY');
-}

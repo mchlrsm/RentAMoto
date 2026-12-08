@@ -23,26 +23,12 @@ if (is_post()) {
         );
 
         if ($user && password_verify($password, $user['password'])) {
-            if (in_array($user['status'], ['BANNED', 'SUSPENDED', 'DEACTIVATED'], true)) {
+            if ($user['status'] !== 'ACTIVE') {
                 $message = 'This account is ' . strtolower($user['status']) . '. Contact the administrator.';
             } else {
                 login_user($user);
 
-                // Publish the domain event; the subscribers in includes/events.php
-                // write the audit row. This page never touches audit_logs itself.
-                emit('auth.login', [
-                    'actor_id'    => (int) $user['id'],
-                    'target_type' => 'user',
-                    'target_id'   => (int) $user['id'],
-                    'description' => 'Successful login as ' . $user['role'],
-                ]);
-
                 $redirectTo = home_for_role($user['role']);
-
-                if (is_ajax()) {
-                    json_response(['success' => true, 'redirect' => url($redirectTo)]);
-                }
-
                 redirect($redirectTo);
             }
         } else {
@@ -64,10 +50,9 @@ if (is_post()) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="<?php echo e(asset('assets/favicon.svg')); ?>">
     <link rel="stylesheet" href="<?php echo e(asset('assets/style.css')); ?>">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="<?php echo e(asset('assets/app.js')); ?>" defer></script>
-    <script src="<?php echo e(asset('assets/login.js')); ?>" defer></script>
 </head>
 <body>
     <main class="login-page">
@@ -84,18 +69,15 @@ if (is_post()) {
             <?php endforeach; ?>
 
             <?php if ($message !== ''): ?>
-                <script>
-                    window.loginError = <?php echo json_encode($message, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-                </script>
+                <div class="alert alert-error"><?php echo e($message); ?></div>
             <?php endif; ?>
 
-            <form method="POST" action="login.php" class="login-form" id="login-form" data-async>
+            <form method="POST" action="login.php" class="login-form">
                 <?php echo csrf_field(); ?>
 
                 <div class="field-group">
                     <label for="email">Email</label>
                     <input id="email" name="email" type="email" value="<?php echo e($email); ?>" placeholder="you@example.com" autocomplete="username" required>
-                    <small class="field-error" id="email-error"></small>
                 </div>
 
                 <div class="field-group">
@@ -104,14 +86,16 @@ if (is_post()) {
                         <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
                         <button type="button" class="password-toggle" id="password-toggle" aria-label="Show password" aria-pressed="false">Show</button>
                     </div>
-                    <small class="field-error" id="password-error"></small>
                 </div>
 
                 <button type="submit" id="login-button">Log In</button>
             </form>
 
             <p class="helper-text note">
-                Demo account: admin@rentamoto.com / admin123
+                <strong>Demo accounts</strong><br>
+                Admin: admin@rentamoto.com / admin123<br>
+                Renter: renter@rentamoto.com / Password123!<br>
+                Owner: owner@rentamoto.com / Password123!
             </p>
 
             <p class="helper-text signup-link">
@@ -119,6 +103,5 @@ if (is_post()) {
             </p>
         </section>
     </main>
-    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 </body>
 </html>
