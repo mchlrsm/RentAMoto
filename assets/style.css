@@ -3552,3 +3552,62 @@ select:focus-visible {
 .stat.is-alert .stat-value {
     color: var(--bad);
 }
+
+/* ---------------------------------------------------------------- 22. dialogs (ui:confirm-requested) */
+/* Every confirmation on the site uses the same card as the booking confirmation (.rental-modal). */
+
+.ui-dialog .rental-modal-card {
+    width: min(100%, 26rem);
+}
+
+.ui-dialog .modal-kicker {
+    margin: 0 0 var(--s2);
+    color: var(--accent);
+    letter-spacing: 0.04em;
+}
+
+.ui-dialog.is-danger .modal-kicker {
+    color: var(--bad);
+}
+
+.ui-dialog h2 {
+    margin-bottom: var(--s2);
+    font-size: 1.3rem;
+    line-height: 1.25;
+}
+
+.ui-dialog .ui-dialog-message {
+    margin: 0 0 var(--s5);
+    color: var(--ink-2);
+    line-height: 1.5;
+}
+
+.ui-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--s3);
+}
+
+.ui-dialog-actions .button {
+    width: auto;
+    min-width: 7rem;
+}
+
+.ui-dialog .rental-modal-backdrop {
+    animation: fade-in 0.18s var(--ease) both;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@media (max-width: 40rem) {
+    .ui-dialog-actions {
+        flex-direction: column-reverse;
+    }
+
+    .ui-dialog-actions .button {
+        width: 100%;
+    }
+}

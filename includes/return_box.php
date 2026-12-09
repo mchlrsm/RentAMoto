@@ -27,12 +27,14 @@ function render_return_controls(array $rental, int $userId, string $postTo = '')
         echo '<small class="muted">Waiting for the ', $role === 'owner' ? 'renter' : 'owner', '</small>';
     } elseif ($progress['stage'] === 'can_confirm') {
         $other = $role === 'owner' ? 'the renter' : 'the owner';
-        $ask = $role === 'owner'
-            ? 'Confirm the motorcycle is back with you? The rental closes once the renter confirms too.'
-            : 'Confirm you returned the motorcycle? The rental closes once the owner confirms too.';
+        $title = $role === 'owner' ? 'Is the motorcycle back with you?' : 'Did you return the motorcycle?';
+        $ask = $progress['other_confirmed']
+            ? ucfirst($other) . ' already confirmed, so this closes the rental as completed.'
+            : 'The rental closes once ' . $other . ' confirms too.';
         ?>
         <form method="POST" action="<?php echo e($postTo); ?>" class="inline-form" data-event="rental:return-requested"
-              data-confirm="<?php echo e($ask); ?>">
+              data-confirm-title="<?php echo e($title); ?>" data-confirm="<?php echo e($ask); ?>"
+              data-confirm-ok="<?php echo e($role === 'owner' ? 'Yes, I got it back' : 'Yes, I returned it'); ?>" data-confirm-cancel="Not yet">
             <?php echo csrf_field(); ?>
             <input type="hidden" name="action" value="return">
             <input type="hidden" name="rental_id" value="<?php echo e((string) $rental['id']); ?>">

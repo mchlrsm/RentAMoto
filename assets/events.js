@@ -32,6 +32,67 @@
         box.textContent = notice.text;
     });
 
+    // ---------------------------------------------------------------- dialogs
+
+    // Every "are you sure?" on the site publishes ui:confirm-requested instead of calling window.confirm(),
+    // so all pop-ups share one RentAMoto-styled dialog. The handler calls request.answer(true | false).
+    //   { kicker, title, message, confirmLabel, cancelLabel, tone: 'danger' | undefined, answer(ok) }
+    bus.on('ui:confirm-requested', (request) => {
+        const previousFocus = document.activeElement;
+
+        const dialog = document.createElement('div');
+        dialog.className = 'rental-modal ui-dialog' + (request.tone === 'danger' ? ' is-danger' : '');
+        dialog.innerHTML =
+            '<div class="rental-modal-backdrop" data-answer="no"></div>'
+            + '<section class="rental-modal-card" role="alertdialog" aria-modal="true" aria-labelledby="ui-dialog-title" aria-describedby="ui-dialog-message">'
+            + '<p class="modal-kicker"></p>'
+            + '<h2 id="ui-dialog-title"></h2>'
+            + '<p id="ui-dialog-message" class="ui-dialog-message"></p>'
+            + '<div class="ui-dialog-actions">'
+            + '<button type="button" class="button secondary" data-answer="no"></button>'
+            + '<button type="button" class="button" data-answer="yes"></button>'
+            + '</div></section>';
+
+        // textContent, never innerHTML, for the words: they can contain amounts and names.
+        dialog.querySelector('.modal-kicker').textContent = request.kicker || 'Please confirm';
+        dialog.querySelector('h2').textContent = request.title || 'Are you sure?';
+        dialog.querySelector('.ui-dialog-message').textContent = request.message || '';
+        dialog.querySelector('[data-answer="no"].button').textContent = request.cancelLabel || 'Cancel';
+        dialog.querySelector('[data-answer="yes"]').textContent = request.confirmLabel || 'Confirm';
+
+        const buttons = [...dialog.querySelectorAll('button')];
+        const close = (ok) => {
+            document.removeEventListener('keydown', onKey, true);
+            dialog.remove();
+            if (previousFocus && previousFocus.focus) {
+                previousFocus.focus();
+            }
+            request.answer(ok);
+        };
+        const onKey = (key) => {
+            if (key.key === 'Escape') {
+                key.preventDefault();
+                close(false);
+            } else if (key.key === 'Tab') {
+                // Keep focus inside the dialog: wrap between its two buttons.
+                const next = buttons.indexOf(document.activeElement) === 0 ? 1 : 0;
+                key.preventDefault();
+                buttons.at(key.shiftKey ? 1 - next : next).focus();
+            }
+        };
+
+        dialog.addEventListener('click', (click) => {
+            const choice = click.target.closest('[data-answer]');
+            if (choice) {
+                close(choice.dataset.answer === 'yes');
+            }
+        });
+        document.addEventListener('keydown', onKey, true);
+        document.body.appendChild(dialog);
+        // A destructive action starts on the safe choice; anything else on the main button.
+        buttons.at(request.tone === 'danger' ? 0 : 1).focus();
+    });
+
     // Anything that changes the wallet publishes wallet:changed; every balance on the page follows.
     bus.on('wallet:changed', (change) => {
         const text = '₱' + Number(change.balance).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -79,12 +140,33 @@
 
     // ---------------------------------------------------------------- handlers
 
-    // Ask before anything destructive. Forms carry their own wording in data-confirm.
-    ['rental:cancel-requested', 'rental:return-requested'].forEach((name) => {
-        bus.on(name, (event) => {
-            if (!window.confirm(event.form.dataset.confirm || 'Are you sure?')) {
-                event.cancel();
-            }
+    // Ask before anything that cannot be undone. Any data-event form that carries data-confirm is held back,
+    // the styled dialog asks (ui:confirm-requested), and a "yes" sends the form through the bus again.
+    // Wording: data-confirm (message), data-confirm-title, data-confirm-ok, data-confirm-cancel, data-confirm-tone.
+    // A '*' handler runs after the event's own handlers, so a form that failed validation is never asked about.
+    bus.on('*', (event, name) => {
+        const form = event && event.form;
+        if (!name.endsWith('-requested') || !form || !form.dataset.confirm || event.cancelled) {
+            return;
+        }
+        if (form.dataset.confirmed === 'true') {
+            delete form.dataset.confirmed;
+            return;
+        }
+
+        event.cancel();
+        bus.emit('ui:confirm-requested', {
+            title: form.dataset.confirmTitle,
+            message: form.dataset.confirm,
+            confirmLabel: form.dataset.confirmOk,
+            cancelLabel: form.dataset.confirmCancel,
+            tone: form.dataset.confirmTone,
+            answer(ok) {
+                if (ok) {
+                    form.dataset.confirmed = 'true';
+                    form.requestSubmit();
+                }
+            },
         });
     });
 

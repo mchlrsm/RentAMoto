@@ -86,7 +86,9 @@ $flashes = take_flashes();
                                 <a class="button secondary compact" href="rental_result.php?id=<?php echo e((string) $rental['id']); ?>#chat">Message owner</a>
                                 <?php if ($rental['status'] === 'CONFIRMED' && $rental['rental_date'] > $today): ?>
                                     <form method="POST" class="inline-form" data-event="rental:cancel-requested"
-                                          data-confirm="Cancel this booking? The full ₱<?php echo e(number_format((float) $rental['total_price'], 2)); ?> is refunded to your wallet.">
+                                          data-confirm-title="Cancel this booking?"
+                                          data-confirm="The full ₱<?php echo e(number_format((float) $rental['total_price'], 2)); ?> goes back to your wallet and the dates open up for other renters. This can't be undone."
+                                          data-confirm-ok="Cancel booking" data-confirm-cancel="Keep booking" data-confirm-tone="danger">
                                         <?php echo csrf_field(); ?>
                                         <input type="hidden" name="action" value="cancel">
                                         <input type="hidden" name="rental_id" value="<?php echo e((string) $rental['id']); ?>">
